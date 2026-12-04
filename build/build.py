@@ -835,6 +835,11 @@ def main():
     bp_frag = pandoc(bp_md, "html5")
     bp_frag = re.sub(r'(<col)\s+style="[^"]*"', r"\1", bp_frag)
     bp_frag = dress_tables(bp_frag, "binding-profile")
+    # P (lettered 2026-12-04): in section 5's opening prose, "Question 14" and each question number in the ranges link to Part 4
+    m5 = re.search(r'(<h2 id="mappings">[^<]*</h2>\s*<p>)(.*?)(</p>)', bp_frag, re.S)
+    if not m5 or "<" in m5.group(2) or re.findall(r"\d+", m5.group(2)) != ["15", "24", "15", "17", "18", "19", "20", "21", "24", "14"]:
+        die("section 5 no longer opens with the paragraph on questions 14 to 24")
+    bp_frag = bp_frag[:m5.start(2)] + re.sub(r"Question 14|\b(\d+)\b", lambda q: f'<a href="/{V}/part-4/#q{q.group(1) or 14}">{q.group(0)}</a>', m5.group(2)) + bp_frag[m5.end(2):]
     bp_frag = link_refs(bp_frag, "binding-profile")
     # H (lettered 2026-12-04): in the tables of section 5, each question number links to its row of Part 4
     def q_cell(m):
