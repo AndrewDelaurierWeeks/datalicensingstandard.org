@@ -810,6 +810,11 @@ def main():
     bp_frag, n_pin = re.subn(r'(<h2 id="the-specifications-pin">[^<]*</h2>\s*<pre class="text)(">)', r"\1 pin\2", bp_frag)
     if n_pin != 1: die("the profile's section 4 does not open with the Pin's block")
     bp_desc = f"{bp_title}, {bp_date}. {bp_companion} {bp_lead}"
+    # E (lettered 2026-12-04): each "Placement in the form." paragraph has an address, placement-5-1 and placement-5-2
+    place = "<p><strong>Placement in the form.</strong>"
+    cut = [bp_frag.index(f'<h3 id="{i}">') for i in ("tagged-license", "fisd-alternative-data-council-form", "custom-enterprise-agreements")]
+    if bp_frag.count(place) != 2 or not cut[0] < bp_frag.index(place) < cut[1] < bp_frag.rindex(place) < cut[2]: die("the profile's placement paragraphs are not one in 5.1 and one in 5.2")
+    bp_frag = bp_frag.replace(place, '<p id="placement-5-1"><strong>Placement in the form.</strong>', 1).replace(place, '<p id="placement-5-2"><strong>Placement in the form.</strong>', 1)
     bp_files = [f"{BP}.md", f"{BP}.sha256", f"{BP}.sha256.tsr"] + [f"schema/{n}" for n in BP_SCHEMA]
     bp_href = lambda n: f"/{SCHEMA_DIR}/{n.removeprefix('schema/')}" if n.startswith("schema/") else f"/{n}"
     bp_decl4 = [f"schema/{n}" for n in BP_SCHEMA if n.startswith("example-declaration-")]
