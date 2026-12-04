@@ -34,6 +34,8 @@ main a, footer a{overflow-wrap:anywhere}
 header.site{max-width:1240px;margin:0 auto;padding:22px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font:500 13px/1 var(--mono);letter-spacing:.14em}
 .brand .mk{width:30px;height:30px;flex:none}
+/* On paper the mark is not printed, so its place is not kept, and the header's side space matches the text below: the header's text sits flush left. */
+@media print{.brand .mk{display:none}header.site{padding-left:16px;padding-right:16px}}
 nav.top{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 26px;font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 nav.top a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
 nav.top a:hover,nav.top a[aria-current]{border-bottom-color:var(--green);color:var(--green)}
