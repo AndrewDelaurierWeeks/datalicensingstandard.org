@@ -38,6 +38,10 @@ nav.top{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 26px;font:500 12px/
 nav.top a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
 nav.top a:hover,nav.top a[aria-current]{border-bottom-color:var(--green);color:var(--green)}
 nav.top a.pdf{color:var(--green)}
+/* The binding profile in the menu: its full label at 820 px and wider, "Profile" below that, the links closer on phones and on paper, where the menu then holds one line. */
+@media (max-width:819px){nav.top .nw{display:none}}
+@media (max-width:430px){nav.top{column-gap:16px}}
+@media print{nav.top{column-gap:16px}}
 .mk{display:block;background:var(--ink);-webkit-mask:url(mark.svg) center/contain no-repeat;mask:url(mark.svg) center/contain no-repeat}
 
 main{max-width:760px;margin:0 auto;padding:28px 16px 48px}

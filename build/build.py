@@ -337,7 +337,7 @@ def glossary(text):
     return [(m.group(1), re.sub(r"[*`]", "", m.group(2)).strip()) for m in re.finditer(r"(?m)^\*\*(.+?)\.\*\* (.+)$", text)]
 
 # ------------------------------------------------------------------ the page frame
-NAV = [(f"/{V}/", "Contents"), (f"/{V}/part-4/", "Questions"), (f"/{V}/part-5/", "Scoring"),
+NAV = [(f"/{V}/", "Contents"), (f"/{V}/part-4/", "Questions"), (f"/{V}/part-5/", "Scoring"), (BP_PATH, '<span class="nw">Binding </span>Profile'),
        ("/schema/", "Schema"), ("/verify/", "Verify"), ("/colophon/", "Colophon"), ("/TDLS-AI-v0.1.pdf", "PDF")]
 HERO_SCRIPT = ""          # set in main(): the home page's one script, served from this site, with its integrity hash
 CSS_LINK = ""             # set in main(): the stylesheet, with its integrity hash
@@ -884,7 +884,7 @@ def main():
                "encoding": {"@type": "MediaObject", "contentUrl": f"{SITE}/{BP}.md", "encodingFormat": "text/markdown", "sha256": sha(bp_bytes)}}
     (out / BP_PATH.strip("/")).mkdir(parents=True)
     (out / BP_PATH.strip("/") / "index.html").write_text(page(
-        title=bp_title, desc=bp_desc, path=BP_PATH, body=bp_body, wide=True, fm=fm, md=f"/{BP}.md", md_title="The profile as sealed",
+        title=bp_title, desc=bp_desc, path=BP_PATH, current=BP_PATH, body=bp_body, wide=True, fm=fm, md=f"/{BP}.md", md_title="The profile as sealed",
         venue_commit=PROFILE_COMMIT, verify_href="#seal", license_html=e(from_bp(bp_md, "Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.")),
         license_rel=False, source_alt=False,
         about=False,      # G (lettered 2026-12-04): the footer's paragraph on the standard is left off this page; the profile's header carries its own capacity line
