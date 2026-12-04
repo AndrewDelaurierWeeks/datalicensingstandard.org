@@ -269,6 +269,31 @@ def kick(t):
 def words(s):
     return re.findall(r"[\w$]+", html.unescape(s).replace(" ", " "))
 
+# M (lettered 2026-12-04): runs of text that hold a hyphen or a slash, wrapped so that print keeps each on one line; an address
+# may break after a slash; no character of the page changes
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+def nb_piece(x):
+    return f'<span class="nb">{x}</span>' if re.search(r"-\S|/", x) else x
+def nb_run(r):
+    run = r.group(0)
+    return "".join(nb_piece(x) for x in (re.split(r"(?<=/)", run) if "://" in run else [run]))
+def nobreak(doc):
+    m = re.search(r"<body[^>]*>", doc)
+    if not m: die("a page without a body")
+    out, stack = [doc[:m.end()]], []
+    for tag, text in re.findall(r"(<[^>]+>)|([^<]+)", doc[m.end():]):
+        if tag:
+            out.append(tag)
+            t = re.match(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)", tag)
+            if not t or tag.endswith("/>"): continue
+            if t.group(1):
+                while stack and stack.pop() != t.group(2).lower(): pass
+            elif t.group(2).lower() not in VOID: stack.append(t.group(2).lower())
+        elif {"script", "style", "svg"} & set(stack): out.append(text)
+        else: out.append(re.sub(r"\S+", nb_run, text))
+    new = "".join(out)
+    if re.sub(r"<[^>]+>", "", new) != re.sub(r"<[^>]+>", "", doc): die("the print spans changed a character of the page")
+    return new
 # ------------------------------------------------------------------ the mark, as on the cover (design_b.mark)
 def mark_svg(h, color="#000"):
     n, size = 15, 21.2; c = size / (n + 1)
@@ -897,6 +922,9 @@ def main():
         license_rel=False, source_alt=False,
         about=False,      # G (lettered 2026-12-04): the footer's paragraph on the standard is left off this page; the profile's header carries its own capacity line
         ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=bp_date) + [bp_node, ld_standard(fm), ld_person(fm)]))
+    # M (lettered 2026-12-04): the profile page and the schema page (both copies) carry the print spans
+    for f in (out / BP_PATH.strip("/") / "index.html", out / "schema" / "index.html", out / SCHEMA_DIR / "index.html"):
+        f.write_text(nobreak(f.read_text()))
 
     # F (lettered 2026-12-04): /binding-profile/ sends the reader on to the versioned address without script: a refresh in the
     # head, the versioned address as the canonical link, and the profile's title as a plain link. The versioned address is the one cited.
