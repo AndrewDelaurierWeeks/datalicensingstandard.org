@@ -879,6 +879,28 @@ def main():
         license_rel=False, source_alt=False,
         ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=bp_date) + [bp_node, ld_standard(fm), ld_person(fm)]))
 
+    # F (lettered 2026-12-04): /binding-profile/ sends the reader on to the versioned address without script: a refresh in the
+    # head, the versioned address as the canonical link, and the profile's title as a plain link. The versioned address is the one cited.
+    (out / "binding-profile" / "index.html").write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{csp(False)}">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="refresh" content="0; url={BP_PATH}">
+<title>{e(bp_title)}</title>
+<link rel="canonical" href="{bp_url}">
+{CSS_LINK}
+</head>
+<body>
+<main id="main">
+<p><a href="{BP_PATH}">{e(bp_title)}</a></p>
+</main>
+</body>
+</html>
+""")
+
     # the colophon, as printed on page 3 of the sealed PDF (checked word for word below)
     lic1, lic2 = fm["license"].split(". ", 1)
     colophon = [("this-edition", "01", "This edition"), ("about-the-author", "02", "About the author"), ("seal", "03", "Seal"),
