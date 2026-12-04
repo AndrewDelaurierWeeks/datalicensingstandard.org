@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>TDLS-AI Binding Profile v1.0</title>
+<meta name="description" content="TDLS-AI Binding Profile v1.0, 2026-12-04. A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1. This profile gives one way to reference the vendor&#x27;s signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="author" content="Andrew Delaurier Weeks">
+<meta name="keywords" content="TDLS-AI, AI training data, training data, data licensing, vendor questionnaire, scoring sheet, procurement, request for proposal, diligence, provenance, chain of custody, consent basis, de-identification, synthetic data, human data, sensor records, evaluation data, contamination, RL environment, reinforcement learning, deletion, evidence package, attestation, health data, financial and payment data, brokers, marketplaces, JSON Schema, vendor declaration, RFC 3161">
+<link rel="canonical" href="https://datalicensingstandard.org/binding-profile/v1.0/">
+<meta name="format-detection" content="telephone=no">
+<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.624eb3fcc6.css" integrity="sha384-/6nLi2+HxvAjjW8ZAHRXQAb5TNszN6T5GxbqeZr/qoShgn9DO94fNS9TkLaCuxac">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/TDLS-AI-Binding-Profile-v1.0.md" title="The profile as sealed">
+<meta property="og:site_name" content="The Data Licensing Standard for AI (TDLS-AI)">
+<meta property="og:title" content="TDLS-AI Binding Profile v1.0">
+<meta property="og:description" content="TDLS-AI Binding Profile v1.0, 2026-12-04. A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1. This profile gives one way to reference the vendor&#x27;s signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects.">
+<meta property="og:url" content="https://datalicensingstandard.org/binding-profile/v1.0/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://datalicensingstandard.org/assets/og.3e03f018c5.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Data Licensing Standard for AI: Requirements, evidence and scoring for AI training data vendors">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TDLS-AI Binding Profile v1.0">
+<meta name="twitter:description" content="TDLS-AI Binding Profile v1.0, 2026-12-04. A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1. This profile gives one way to reference the vendor&#x27;s signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects.">
+<meta name="twitter:image" content="https://datalicensingstandard.org/assets/og.3e03f018c5.png">
+<meta name="twitter:image:alt" content="The Data Licensing Standard for AI: Requirements, evidence and scoring for AI training data vendors">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://datalicensingstandard.org/binding-profile/v1.0/#webpage","url":"https://datalicensingstandard.org/binding-profile/v1.0/","name":"TDLS-AI Binding Profile v1.0","description":"TDLS-AI Binding Profile v1.0, 2026-12-04. A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1. This profile gives one way to reference the vendor's signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects.","inLanguage":"en","isPartOf":{"@id":"https://datalicensingstandard.org/#website"},"about":{"@id":"https://datalicensingstandard.org/binding-profile/v1.0/#profile"},"thumbnailUrl":"https://datalicensingstandard.org/assets/og.3e03f018c5.png","dateModified":"2026-12-04","breadcrumb":{"@id":"https://datalicensingstandard.org/binding-profile/v1.0/#breadcrumb"}},{"@type":"WebSite","@id":"https://datalicensingstandard.org/#website","url":"https://datalicensingstandard.org/","name":"The Data Licensing Standard for AI","alternateName":"TDLS-AI v0.1","inLanguage":"en","publisher":{"@id":"https://datalicensingstandard.org/colophon/#about-the-author"}},{"@type":"BreadcrumbList","@id":"https://datalicensingstandard.org/binding-profile/v1.0/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://datalicensingstandard.org/"},{"@type":"ListItem","position":2,"name":"TDLS-AI Binding Profile v1.0","item":"https://datalicensingstandard.org/binding-profile/v1.0/"}]},{"@type":"CreativeWork","@id":"https://datalicensingstandard.org/binding-profile/v1.0/#profile","name":"TDLS-AI Binding Profile v1.0","url":"https://datalicensingstandard.org/binding-profile/v1.0/","version":"1.0","datePublished":"2026-12-04","author":{"@id":"https://datalicensingstandard.org/colophon/#about-the-author"},"isBasedOn":{"@id":"https://datalicensingstandard.org/#standard"},"inLanguage":"en","license":"https://creativecommons.org/licenses/by/4.0/","encoding":{"@type":"MediaObject","contentUrl":"https://datalicensingstandard.org/TDLS-AI-Binding-Profile-v1.0.md","encodingFormat":"text/markdown","sha256":"dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0"}},{"@type":"CreativeWork","@id":"https://datalicensingstandard.org/#standard","name":"The Data Licensing Standard for AI","alternateName":["TDLS-AI","TDLS-AI v0.1"],"url":"https://datalicensingstandard.org/","version":"0.1","datePublished":"2026-11-24","author":{"@id":"https://datalicensingstandard.org/colophon/#about-the-author"},"publishingPrinciples":{"@type":"CreativeWork","name":"Conflict disclosure","url":"https://datalicensingstandard.org/v0.1/part-0/#conflict-disclosure","text":"Conflict disclosure. The author expects to perform attestation work of the kind Requirement 4 describes through a practice of his own, described in Part 6, and states its rules there; he is also building other businesses in this market, whose work Part 6, rule 3 bars the practice from attesting. Requirement 4 is met by any independent party, including existing audit and assurance firms; no attester receives preference under this document, and the author's own practice is subject to Part 5 like any other. Those other businesses may supply evidence of kinds this document names, among them logs and receipts of the form R9's M line names. Evidence is scored on the tier line it meets, whoever supplied it, and no source of evidence receives preference under this document."}},{"@type":"Person","@id":"https://datalicensingstandard.org/colophon/#about-the-author","name":"Andrew Delaurier Weeks","url":"https://datalicensingstandard.org/colophon/#about-the-author"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="site">
+<a class="brand" href="/" aria-label="TDLS-AI v0.1, The Data Licensing Standard for AI, home"><span class="mk" aria-hidden="true"></span><span>TDLS-AI v0.1</span></a>
+<nav class="top" aria-label="Site"><a href="/v0.1/">Contents</a><a href="/v0.1/part-4/">Questions</a><a href="/v0.1/part-5/">Scoring</a><a href="/schema/">Schema</a><a href="/verify/">Verify</a><a href="/colophon/">Colophon</a><a href="/TDLS-AI-v0.1.pdf" class="pdf">PDF</a></nav>
+</header>
+<main id="main" class="wide">
+<p class="kicker">A companion to TDLS-AI <span class="v">v0.1</span></p>
+<div class="sealed bp" data-document="TDLS-AI-Binding-Profile-v1.0" data-source-sha256="dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0">
+<h1 id="tdls-ai-binding-profile-v1.0">TDLS-AI Binding Profile v1.0</h1>
+<p>Version 1.0 (v1.0), 2026-12-04. Andrew Delaurier Weeks. A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1. Later versions carry a change log here.</p>
+<p>Written in a personal capacity; not on behalf of, or reviewed by, any employer. Reading it forms no engagement and no professional relationship. This profile belongs to a procurement standard. It contains no legal advice. What any clause means in law is for the parties' counsel. The author's interests are stated in <a href="/v0.1/part-0/">Part 0</a> of the standard.</p>
+<p>Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.</p>
+<h2 id="what-this-profile-does">1. What this profile does</h2>
+<p>A vendor answers the 25 questions of <a href="/v0.1/part-4/">Part 4</a> before a license is signed. A license form may state that the signed paper is the whole agreement. This profile gives one way to reference the vendor's signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects.</p>
+<p>The profile names five clause roles, gives one form of words, and then maps license forms to the roles.</p>
+<h2 id="the-five-clause-roles">2. The five clause roles</h2>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>What the clause does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Role">Specification term</td>
+<td data-label="What the clause does">Defines the written description of the dataset</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Conformity warranty</td>
+<td data-label="What the clause does">The licensor warrants that the dataset conforms to that description</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Added-terms slot</td>
+<td data-label="What the clause does">An exhibit, schedule, order form or parameter where the parties add terms</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Merger clause</td>
+<td data-label="What the clause does">States that the signed paper is the entire agreement and supersedes prior understandings</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Audit clause</td>
+<td data-label="What the clause does">States who may inspect whose records</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-pattern">3. The pattern</h2>
+<ol type="1">
+<li>The vendor completes a declaration under <code>tdls-ai-vendor-declaration.schema.json</code> (version 0.3.0), and the person named in <a href="/v0.1/part-4/#q14">question 14</a> signs it.</li>
+<li>The SHA-256 of the declaration file is computed. An RFC 3161 time-stamp token may be requested over that hash. The Pin records the SHA-256 hex digest of that token file (DER-encoded, <code>.tsr</code>), or <code>none</code> where no token was requested, as on a short evaluation trial. The token over the delivery manifest hash that <a href="/v0.1/part-4/#q2">question 2</a> asks for is a separate file: <a href="/v0.1/r5/">R5</a> lists it in the evidence package at D, and <a href="/v0.1/r1/">R1</a> has it verified at M.</li>
+<li>The Specifications Pin of section 4 is written into the specification term or the added-terms slot of the license.</li>
+<li>Each party keeps the declaration file. Anyone who holds the file can recompute the hash and compare it with the Pin.</li>
+</ol>
+<p>For a feed, each delivery carries its own declaration (<a href="/v0.1/r7/">R7</a>), and a Pin names one declaration.</p>
+<h2 id="the-specifications-pin">4. The Specifications Pin</h2>
+<pre class="text"><code>Dataset Specifications include Licensor&#39;s signed TDLS-AI v0.1 Declaration (tdls-ai-vendor-declaration.schema.json version 0.3.0, SHA-256: [64-HEX-HASH], RFC 3161 Token SHA-256: [64-HEX-HASH-OR-NONE], Declaration Address: [ADDRESS-OR-PACKAGE]) and the evidence records listed in the delivery hash manifest it identifies, together supplying the answers and evidence records TDLS-AI v0.1 Part 3 names for [REQUIREMENT-TIERS], with complete answers and no entry of unknown, not measured, not checked, not-measured, not-done, not-stated or none-stated, and no entry to the same effect, on [NO-GAP-REQUIREMENTS]; where any requirement in [REQUIREMENT-TIERS] specifies tier A, the attestation meets the conditions of TDLS-AI v0.1 R4 (from a party independent of Licensor, of any de-identification or redaction provider in the transaction, and of any broker or marketplace that sells or lists the data, under a fee fixed before the result was known that does not depend on the finding, the sale or the price). Each grant, license parameter and warranty in the Agreement applies in full alongside the Declaration; an entry of unknown, not measured, not checked, not-measured, not-done, not-stated or none-stated, or any entry to the same effect, or any residual or relationship stated in the Declaration, leaves every grant, license parameter and warranty in the Agreement unreduced.</code></pre>
+<p>The parties fill each bracket.</p>
+<ul>
+<li><code>[ADDRESS-OR-PACKAGE]</code> is the vendor's address or the delivered package where the declaration file is found.</li>
+<li>The evidence records are separate files. The declaration identifies the hash manifest by its hash, and the hash manifest lists every delivered file with its hash. The schema also has hash fields for the <a href="/v0.1/r3/">R3</a> measurement record and some other records.</li>
+<li><code>[REQUIREMENT-TIERS]</code> lists requirement and tier pairs, such as <a href="/v0.1/r1/">R1</a>:M, <a href="/v0.1/r2/">R2</a>:D, <a href="/v0.1/r3/">R3</a>:M, <a href="/v0.1/r5/">R5</a>:D, <a href="/v0.1/r10/">R10</a>:met, <a href="/v0.1/r11/">R11</a>:M. A pair records what the vendor supplies. On the general tier lines of <a href="/v0.1/r1/">R1</a>, <a href="/v0.1/r5/">R5</a>, <a href="/v0.1/r6/">R6</a> and <a href="/v0.1/r11/">R11</a>, tier M is verification by the buyer, so a pair at M on one of those requirements means that the vendor supplies what that verification needs.</li>
+<li><code>[NO-GAP-REQUIREMENTS]</code> lists the requirements on which the Pin excludes gap answers, such as <a href="/v0.1/r1/">R1</a> and <a href="/v0.1/r2/">R2</a>, or <code>none</code>.</li>
+</ul>
+<p>Where a form names its parties or its description differently, the form's own defined terms take the place of Licensor, Agreement and Dataset Specifications.</p>
+<h2 id="mappings">5. Mappings</h2>
+<p>Questions 15 to 24 apply by delivery form: synthetic data (15 to 17), data made to order by a contracted workforce (18), sensor records (19 and 20) and RL environments (21 to 24). Question 14 names the accountable person, their role and the date for the whole declaration.</p>
+<p>Each form is mapped by one rule. A row places a warranty, parameter or clause beside the requirements that ask for evidence on the same subject, with questions that carry them. The last table of each form lists every requirement that no row above it carries, under the requirement's title in the standard. For each of those, a search of the form's text on the date opened found no clause on the requirement's subject, and the questions listed are all the questions that carry the requirement.</p>
+<h3 id="tagged-license">5.1 Tagged license</h3>
+<p><strong>Brickroad Programmable Data License Agreement, Version 2.0.</strong> File opened 2026-12-03, 17 pages, SHA-256 <code>373e9fe2d84c088d06e7ed11080b10135d09783adaf56a746bb5e7099967fff4</code>.</p>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Clause</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Role">Specification term</td>
+<td data-label="Clause">1.22</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Conformity warranty</td>
+<td data-label="Clause">9.2(ii)</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Added-terms slot</td>
+<td data-label="Clause">3.1(y), set in Exhibit A</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Merger clause</td>
+<td data-label="Clause">12.4</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Audit clause</td>
+<td data-label="Clause">3.1(s): the licensor's right over the licensee, off unless tagged</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Warranty</th>
+<th>Subject</th>
+<th>Requirements</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Warranty">9.2(i)</td>
+<td data-label="Subject">Rights, consents and lawful basis</td>
+<td data-label="Requirements"><a href="/v0.1/r2/">R2</a></td>
+<td data-label="Questions">3, 4, 25; 16, 18, 20, 22 by delivery form</td>
+</tr>
+<tr class="even">
+<td data-label="Warranty">9.2(ii)</td>
+<td data-label="Subject">Conformity to the Specifications</td>
+<td data-label="Requirements"><a href="/v0.1/r1/">R1</a>, <a href="/v0.1/r5/">R5</a></td>
+<td data-label="Questions">2, 7, 25; 19, 21 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Warranty">9.2(iii)</td>
+<td data-label="Subject">No malicious code</td>
+<td data-label="Requirements">none</td>
+<td data-label="Questions">none</td>
+</tr>
+<tr class="even">
+<td data-label="Warranty">9.2(iv)</td>
+<td data-label="Subject">Lawful creation, gathering and provision</td>
+<td data-label="Requirements"><a href="/v0.1/r1/">R1</a>, <a href="/v0.1/r2/">R2</a></td>
+<td data-label="Questions">1, 3, 25; 15, 16, 18, 19, 20, 21, 22 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Warranty">9.2(v)</td>
+<td data-label="Subject">No misrepresentation in acquiring the data</td>
+<td data-label="Requirements"><a href="/v0.1/r1/">R1</a></td>
+<td data-label="Questions">1</td>
+</tr>
+<tr class="even">
+<td data-label="Warranty">9.2(vi)</td>
+<td data-label="Subject">No health, financial-institution or otherwise restricted information</td>
+<td data-label="Requirements"><a href="/v0.1/r3/">R3</a>, <a href="/v0.1/r6/">R6</a>, <a href="/v0.1/r11/">R11</a></td>
+<td data-label="Questions">5, 8, 13, 25; 17, 20, 22 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Warranty">9.2(vii)</td>
+<td data-label="Subject">Information the licensee needs for its own compliance</td>
+<td data-label="Requirements"><a href="/v0.1/r5/">R5</a></td>
+<td data-label="Questions">7</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter or clause</th>
+<th>Subject</th>
+<th>Requirements</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Parameter or clause">3.1(d), 12.1</td>
+<td data-label="Subject">License term; existing uses continue after termination</td>
+<td data-label="Requirements"><a href="/v0.1/r7/">R7</a></td>
+<td data-label="Questions">9</td>
+</tr>
+<tr class="even">
+<td data-label="Parameter or clause">3.1(q)</td>
+<td data-label="Subject">AI training</td>
+<td data-label="Requirements"><a href="/v0.1/r2/">R2</a></td>
+<td data-label="Questions">3, 25; 16, 18, 20, 22 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Parameter or clause">3.1(r)</td>
+<td data-label="Subject">Synthetic dataset: a category set by the share made by synthetic means</td>
+<td data-label="Requirements"><a href="/v0.1/r1/">R1</a></td>
+<td data-label="Questions">15 by delivery form</td>
+</tr>
+<tr class="even">
+<td data-label="Parameter or clause">3.1(v)</td>
+<td data-label="Subject">Error threshold, 10 percent unless tagged</td>
+<td data-label="Requirements">none</td>
+<td data-label="Questions">none</td>
+</tr>
+<tr class="odd">
+<td data-label="Parameter or clause">3.1(s)</td>
+<td data-label="Subject">Audit right of the licensor</td>
+<td data-label="Requirements">none</td>
+<td data-label="Questions">none</td>
+</tr>
+</tbody>
+</table></div>
+<p>Parameter 3.1(r) places the dataset in a category by the share of it made by synthetic means, which is the last part of <a href="/v0.1/part-4/#q15">question 15</a>. This standard sets no requirement on error rates.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>Requirement carried by no row above</th>
+<th>Requirements</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Requirement carried by no row above">Independence of any attestation offered</td>
+<td data-label="Requirements"><a href="/v0.1/r4/">R4</a></td>
+<td data-label="Questions">6</td>
+</tr>
+<tr class="even">
+<td data-label="Requirement carried by no row above">Evaluation data and contamination</td>
+<td data-label="Requirements"><a href="/v0.1/r8/">R8</a></td>
+<td data-label="Questions">10; 17, 23 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Requirement carried by no row above">Deletion and downstream propagation</td>
+<td data-label="Requirements"><a href="/v0.1/r9/">R9</a></td>
+<td data-label="Questions">11, 25</td>
+</tr>
+<tr class="even">
+<td data-label="Requirement carried by no row above">Disclosure of relationships</td>
+<td data-label="Requirements"><a href="/v0.1/r10/">R10</a></td>
+<td data-label="Questions">6, 12; 18 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Requirement carried by no row above">Hosted environments</td>
+<td data-label="Requirements"><a href="/v0.1/r12/">R12</a></td>
+<td data-label="Questions">24 by delivery form</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Placement in the form.</strong> Clause 1.22 defines Specifications as the dataset's written specifications or description. Clause 9.2(ii) states a warranty that the Dataset conforms to the Specifications. Clause 3.1(y) provides for Additional License Parameters, set in Exhibit A, and states that they control where they conflict with the other License Parameters. Clause 12.4 states that the Agreement, with Exhibit A, is the entire understanding between the parties regarding the Dataset and that it supersedes prior understandings regarding it. Clauses 2.1 and 3.1 state that the Licensor sets the License Parameters and that the tags it selected are set out in Exhibit A. In this mapping, the Pin is written in Exhibit A under 3.1(y) and names Dataset Specifications (1.22). What effect those clauses have on a transaction is for the parties' counsel.</p>
+<h3 id="fisd-alternative-data-council-form">5.2 FISD Alternative Data Council form</h3>
+<p><strong>Trial Data License and Mutual Non-Disclosure Agreement.</strong> Listed by the council as Trial Agreement with MNDA, June 2021. File opened 2026-12-03, SHA-256 <code>03ffc9e7ab92fa986f0096064d5b1225d8eaa7285488b6ac29c945c7a13673a0</code>. The parties are Customer and Vendor. The word processor numbers the clauses, so they are cited here by heading.</p>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Clause, by heading</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Role">Specification term</td>
+<td data-label="Clause, by heading">Definitions, Data: the data described in the Order Form at Appendix I. Order Form, Data Description. Exhibit A of Appendix I, Data Schema</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Conformity warranty</td>
+<td data-label="Clause, by heading">None found</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Added-terms slot</td>
+<td data-label="Clause, by heading">The Order Form at Appendix I</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Merger clause</td>
+<td data-label="Clause, by heading">Entire Agreement: the Agreement with its Appendices</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Audit clause</td>
+<td data-label="Clause, by heading">None found. Under Representations and Warranties the Vendor gives notice of a planned change of sources or methods and cooperates with the Customer's requests to confirm it</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vendor representation</th>
+<th>Subject</th>
+<th>Requirements</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Vendor representation">Rights and permissions</td>
+<td data-label="Subject">Legal rights and permissions</td>
+<td data-label="Requirements"><a href="/v0.1/r2/">R2</a></td>
+<td data-label="Questions">3</td>
+</tr>
+<tr class="even">
+<td data-label="Vendor representation">Lawful creation, gathering and provision</td>
+<td data-label="Subject">Compliance with law, privacy law named</td>
+<td data-label="Requirements"><a href="/v0.1/r1/">R1</a>, <a href="/v0.1/r2/">R2</a></td>
+<td data-label="Questions">1, 3, 4</td>
+</tr>
+<tr class="odd">
+<td data-label="Vendor representation">Restricted information</td>
+<td data-label="Subject">Commercially reasonable steps against material nonpublic and personally identifiable information</td>
+<td data-label="Requirements"><a href="/v0.1/r3/">R3</a>, <a href="/v0.1/r6/">R6</a>, <a href="/v0.1/r11/">R11</a></td>
+<td data-label="Questions">5, 8, 13</td>
+</tr>
+<tr class="even">
+<td data-label="Vendor representation">Third-party providers</td>
+<td data-label="Subject">Reasonable inquiry into third-party provider practices</td>
+<td data-label="Requirements"><a href="/v0.1/r1/">R1</a></td>
+<td data-label="Questions">1</td>
+</tr>
+<tr class="odd">
+<td data-label="Vendor representation">Change notice</td>
+<td data-label="Subject">Notice of a planned change of sources or methods</td>
+<td data-label="Requirements"><a href="/v0.1/r7/">R7</a></td>
+<td data-label="Questions">9</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Clause or Order Form entry</th>
+<th>Subject</th>
+<th>Requirements</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Clause or Order Form entry">Agreement Duration; Order Form, Evaluation Period</td>
+<td data-label="Subject">Duration of the agreement and of the evaluation</td>
+<td data-label="Requirements"><a href="/v0.1/r7/">R7</a></td>
+<td data-label="Questions">9</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>Requirement carried by no row above</th>
+<th>Requirements</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Requirement carried by no row above">Independence of any attestation offered</td>
+<td data-label="Requirements"><a href="/v0.1/r4/">R4</a></td>
+<td data-label="Questions">6</td>
+</tr>
+<tr class="even">
+<td data-label="Requirement carried by no row above">The evidence package</td>
+<td data-label="Requirements"><a href="/v0.1/r5/">R5</a></td>
+<td data-label="Questions">7; 21 by delivery form</td>
+</tr>
+<tr class="odd">
+<td data-label="Requirement carried by no row above">Evaluation data and contamination</td>
+<td data-label="Requirements"><a href="/v0.1/r8/">R8</a></td>
+<td data-label="Questions">10; 17, 23 by delivery form</td>
+</tr>
+<tr class="even">
+<td data-label="Requirement carried by no row above">Deletion and downstream propagation</td>
+<td data-label="Requirements"><a href="/v0.1/r9/">R9</a></td>
+<td data-label="Questions">11, 25</td>
+</tr>
+<tr class="odd">
+<td data-label="Requirement carried by no row above">Disclosure of relationships</td>
+<td data-label="Requirements"><a href="/v0.1/r10/">R10</a></td>
+<td data-label="Questions">6, 12; 18 by delivery form</td>
+</tr>
+<tr class="even">
+<td data-label="Requirement carried by no row above">Hosted environments</td>
+<td data-label="Requirements"><a href="/v0.1/r12/">R12</a></td>
+<td data-label="Questions">24 by delivery form</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Placement in the form.</strong> In this mapping, the Pin enters in the Order Form's Data Description at Appendix I. The text states that the Agreement controls over the Order Form unless the Order Form expressly states that it modifies the Agreement. The Entire Agreement clause states that the Agreement with its Appendices supersedes prior discussions and understandings between the parties on the subject matter. In the form, Evaluation means the Customer's trial of the Data. <a href="/v0.1/r8/">R8</a> concerns data intended for the evaluation of models. What effect those clauses have on a transaction is for the parties' counsel.</p>
+<h3 id="custom-enterprise-agreements">5.3 Custom enterprise agreements</h3>
+<div class="tbl"><table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Usual heading</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Role">Specification term</td>
+<td data-label="Usual heading">Definitions: Specifications, Documentation or Data Description</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Conformity warranty</td>
+<td data-label="Usual heading">Representations and warranties</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Added-terms slot</td>
+<td data-label="Usual heading">Order form, schedule or statement of work</td>
+</tr>
+<tr class="even">
+<td data-label="Role">Merger clause</td>
+<td data-label="Usual heading">Entire agreement</td>
+</tr>
+<tr class="odd">
+<td data-label="Role">Audit clause</td>
+<td data-label="Usual heading">Audit or records</td>
+</tr>
+</tbody>
+</table></div>
+<p>Where the agreement ranks its documents in an order of precedence, counsel selects the document with that order in view.</p>
+<h2 id="machine-readable-form">6. Machine-readable form</h2>
+<p><code>crosswalk-0.3.1.json</code> carries the mappings of section 5 under <code>license_forms</code>.</p>
+<p><code>license-reading.json</code> is the buyer's input file. It names the license form, the clauses and parameters invoked, the buyer's requirement and tier pairs and no-gap list for the Pin, the declaration's hash and address where the buyer records them, and each party to the transaction that holds one of five roles: <code>vendor</code>, <code>de_identification_provider</code>, <code>redaction_provider</code>, <code>broker</code>, <code>marketplace</code>.</p>
+<p><code>python3 validate.py read-license license-reading.json --declaration declaration.json --tsr token.tsr</code> checks the declaration's form against <code>tdls-ai-vendor-declaration.schema.json</code> (version 0.3.0) and reports which blocks of the declaration are populated. It marks with <code>[pin]</code> these answers of the declaration, which contradict the Pin as the buyer's file would fill it: an unsigned or nonconforming declaration, a recorded hash that is another file's, a pair whose block is empty, a pair at tier A, or the pair <a href="/v0.1/r4/">R4</a>:met, with no attestation offered or with a failing condition of <a href="/v0.1/r4/">R4</a>, a pair on <a href="/v0.1/r3/">R3</a> above the vendor's stated tier, a pair on <a href="/v0.1/r5/">R5</a> with an element of the package marked false, and each entry that is, or begins with, unknown, not measured, not checked, not-measured, not-done, not-stated or none-stated under a requirement on the buyer's no-gap list. An entry to the same effect in other words, such as "to be determined", is left for the buyer to read. Where a line is marked, the tool withholds the filled Pin. With <code>--tsr</code> it says whether the content type of a time-stamp token and the declaration's SHA-256 digest are present in the token file. The token's structure and signature are left for <code>openssl ts -verify</code>.</p>
+<p>Where <code>attestation.offered</code> is true, and <code>attestation.attester</code> equals the name of a party in the buyer's file, or <code>attestation.fee_fixed_before_result</code> is false, or <code>attestation.fee_depends_on_finding_sale_or_price</code> is true, the tool prints this line:</p>
+<pre class="text"><code>R4: a condition of R4 fails on the inputs listed below; the buyer scores R4.</code></pre>
+<p>Each input the line rests on follows it. Where the buyer's pairs name tier A, or name <a href="/v0.1/r4/">R4</a>:met, the tool marks each such pair with <code>[pin]</code> and withholds the filled Pin. Where the buyer's file names no such pair, the <a href="/v0.1/r4/">R4</a> line carries no mark. The tool leaves <code>attestation.attester_relationships</code> and <code>attestation.prior_engagements</code> for the buyer to read.</p>
+<p>Where no line is marked, the tool prints the Pin with the declaration's SHA-256 filled in, with the token file's SHA-256 where both token checks pass, or <code>none</code> where no token file is given, and with the buyer's pairs, no-gap list and address where the buyer's file gives them.</p>
+<h2 id="limits">7. Limits</h2>
+<p>The mappings are the author's reading on the date each form was opened. No publisher named here developed, reviewed, approved or endorsed this profile. Clause numbers and headings identify clauses. Each clause is described in this profile's own words, and no passage of a form is reproduced. A mapping says nothing about any party that uses a form. Scoring is the buyer's, under <a href="/v0.1/part-5/">Part 5</a>.</p>
+</div>
+<section class="bpseal" id="seal">
+<h2>Verify the profile&#x27;s seal</h2>
+<div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256 of the file served here</th></tr></thead><tbody><tr><td data-label="File"><a href="/TDLS-AI-Binding-Profile-v1.0.md">TDLS-AI-Binding-Profile-v1.0.md</a></td><td data-label="What it is">The binding profile</td><td data-label="SHA-256 of the file served here" class="hash">dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0</td></tr><tr><td data-label="File"><a href="/TDLS-AI-Binding-Profile-v1.0.sha256">TDLS-AI-Binding-Profile-v1.0.sha256</a></td><td data-label="What it is">The SHA-256 of the profile and of each <code>schema/</code> file named below</td><td data-label="SHA-256 of the file served here" class="hash">320a7d198f24132e417323d26cf7a18b784fc434dfae6a15c88b1477fb355a42</td></tr><tr><td data-label="File"><a href="/TDLS-AI-Binding-Profile-v1.0.sha256.tsr">TDLS-AI-Binding-Profile-v1.0.sha256.tsr</a></td><td data-label="What it is">The RFC 3161 time-stamp token over the SHA-256 of that list</td><td data-label="SHA-256 of the file served here" class="hash">c4da5a0c7735efa98a0d6e67add658e13b93a0963fa0d41c425894a86e584879</td></tr><tr><td data-label="File"><a href="/schema/0.3.0/validate.py">schema/validate.py</a></td><td data-label="What it is">The validator, version 0.3.1: the validation and conversion commands as published with v0.1, and two added commands, <code>bridge-croissant</code> and <code>read-license</code></td><td data-label="SHA-256 of the file served here" class="hash">383f43b4457f4d715ceadaf1d5fe4c046df8357ba05245f144fcdcfb29989ca3</td></tr><tr><td data-label="File"><a href="/schema/0.3.0/crosswalk-0.3.1.json">schema/crosswalk-0.3.1.json</a></td><td data-label="What it is">Crosswalk 0.3.0 with the license-form rows of the profile</td><td data-label="SHA-256 of the file served here" class="hash">d344ddb85b1942f8bceba081c05f2c7215f6e48de9800ddf095120e272715d94</td></tr><tr><td data-label="File"><a href="/schema/0.3.0/example-license-reading.json">schema/example-license-reading.json</a></td><td data-label="What it is">An example of the buyer's input file for <code>read-license</code>, for an invented license form</td><td data-label="SHA-256 of the file served here" class="hash">068c13c94cde031b09d8b20be7a6e811bae4fe8725ec1210b7b21f8de06a0a9e</td></tr><tr><td data-label="File"><a href="/schema/0.3.0/example-croissant.json">schema/example-croissant.json</a></td><td data-label="What it is">An example dataset description for <code>bridge-croissant</code></td><td data-label="SHA-256 of the file served here" class="hash">b07c15c32b57cf7a1a189ec4d2abce429d5daabfe19d18d632b20c23d3276729</td></tr><tr class="grp first"><td data-label="File"><a href="/schema/0.3.0/example-declaration-attested.json">schema/example-declaration-attested.json</a></td><td data-label="What it is" rowspan="4">Four example declarations for the cases the profile's section 6 describes</td><td data-label="SHA-256 of the file served here" class="hash">d49937cdb3a54792e8ea7fb9030dd2fc6baf3f35a861e7147894332b1d36bbfa</td></tr><tr class="grp"><td data-label="File"><a href="/schema/0.3.0/example-declaration-conflict.json">schema/example-declaration-conflict.json</a></td><td data-label="SHA-256 of the file served here" class="hash">dc4bb3513bdf1a037ea450c77ebe05e5ac8c1e79c9efc0050ce483a7fc134cda</td></tr><tr class="grp"><td data-label="File"><a href="/schema/0.3.0/example-declaration-fee.json">schema/example-declaration-fee.json</a></td><td data-label="SHA-256 of the file served here" class="hash">85439f8575d6827c617d4a17b12ba9e9547d5eb8b7f06fd72d51c52d49063384</td></tr><tr class="grp last"><td data-label="File"><a href="/schema/0.3.0/example-declaration-gap.json">schema/example-declaration-gap.json</a></td><td data-label="SHA-256 of the file served here" class="hash">edb5d1edac5bb6fb892a3c31782ba0894c32cab025aef4d9d859f243c2695337</td></tr></tbody></table></div>
+<p>Download the eleven files into one folder. The list names nine of them, eight under <code>schema/</code>, and these commands put each file in place:</p>
+<pre><code>curl -O https://datalicensingstandard.org/TDLS-AI-Binding-Profile-v1.0.md</code></pre><pre><code>curl -O https://datalicensingstandard.org/TDLS-AI-Binding-Profile-v1.0.sha256</code></pre><pre><code>curl -O https://datalicensingstandard.org/TDLS-AI-Binding-Profile-v1.0.sha256.tsr</code></pre><pre><code>curl --create-dirs -o schema/validate.py https://datalicensingstandard.org/schema/0.3.0/validate.py</code></pre><pre><code>curl --create-dirs -o schema/crosswalk-0.3.1.json https://datalicensingstandard.org/schema/0.3.0/crosswalk-0.3.1.json</code></pre><pre><code>curl --create-dirs -o schema/example-license-reading.json https://datalicensingstandard.org/schema/0.3.0/example-license-reading.json</code></pre><pre><code>curl --create-dirs -o schema/example-croissant.json https://datalicensingstandard.org/schema/0.3.0/example-croissant.json</code></pre><pre><code>curl --create-dirs -o schema/example-declaration-attested.json https://datalicensingstandard.org/schema/0.3.0/example-declaration-attested.json</code></pre><pre><code>curl --create-dirs -o schema/example-declaration-conflict.json https://datalicensingstandard.org/schema/0.3.0/example-declaration-conflict.json</code></pre><pre><code>curl --create-dirs -o schema/example-declaration-fee.json https://datalicensingstandard.org/schema/0.3.0/example-declaration-fee.json</code></pre><pre><code>curl --create-dirs -o schema/example-declaration-gap.json https://datalicensingstandard.org/schema/0.3.0/example-declaration-gap.json</code></pre>
+<p>Check the files against the list:</p>
+<pre><code>sha256sum -c TDLS-AI-Binding-Profile-v1.0.sha256</code></pre>
+<p>It prints one line ending in <code>OK</code> for each file.</p>
+<p>Verify the token against the list, with the root certificate named under &quot;<a href="/verify/">Verify the seal</a>&quot;:</p>
+<pre><code>openssl ts -verify -data TDLS-AI-Binding-Profile-v1.0.sha256 -in TDLS-AI-Binding-Profile-v1.0.sha256.tsr -CAfile /etc/ssl/certs/DigiCert_Trusted_Root_G4.pem</code></pre>
+<p>It prints <code>Verification: OK</code>, after a line on standard error that names OpenSSL's configuration file.</p>
+<p>The same files, with the same SHA-256 values, are published at the venue: <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard">github.com/AndrewDelaurierWeeks/data-licensing-standard</a>, commit <span class="hash">592e0d4d7c8a84dedb1303b4f5f8708e5512b65d</span>.</p>
+</section>
+<dl class="record">
+<dt>Address</dt><dd><a href="https://datalicensingstandard.org/binding-profile/v1.0/">https://datalicensingstandard.org/binding-profile/v1.0/</a></dd>
+<dt>Links</dt><dd>The links on requirement, Part, Annex and question numbers are added by this site; the words of the sealed text are unchanged.</dd>
+<dt>The profile as sealed</dt><dd><a href="/TDLS-AI-Binding-Profile-v1.0.md">/TDLS-AI-Binding-Profile-v1.0.md</a>, SHA-256 <span class="hash">dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0</span></dd>
+</dl>
+</main>
+<footer class="site"><div class="in">
+<p>Written and published by the author in a personal capacity. No employer or client of the author took part in it, reviewed it, or is bound by it, and no employer of the author has any role in the practice described in Part 6. Reading it forms no engagement and no professional relationship. It is a procurement standard; it contains no legal advice and is no audit, certification or assurance of any result. This document is one author&#x27;s work. No standards body, regulator, court, party or publisher named in it developed, reviewed, approved or endorsed it. Each such name identifies that body&#x27;s own text or record or, in the author&#x27;s credentials, the subject of his work and training.</p>
+<p>Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.</p>
+<p>The sealed files are the authority for this text: <a href="#seal">verify them</a>. Venue: <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard">github.com/AndrewDelaurierWeeks/data-licensing-standard</a>, commit <span class="hash">592e0d4</span>.</p>
+<p><a href="/colophon/">Colophon</a> · <a href="/v0.1/part-0/#conflict-disclosure">Conflict disclosure</a></p>
+</div></footer>
+</body>
+</html>

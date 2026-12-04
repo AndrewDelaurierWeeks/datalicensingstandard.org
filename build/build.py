@@ -3,8 +3,10 @@
 
     python3 build/build.py --venue PATH_TO_VENUE_CHECKOUT --out docs
 
-The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit de671fb. Every sealed
-file is copied byte for byte and checked against the SHA-256 pinned below; the build stops on any difference.
+The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit 592e0d4, which holds the PDF,
+the source text, their SHA-256 list and their tokens sealed at commit de671fb unchanged, replaces schema/validate.py with
+version 0.3.1, and adds the binding profile, its list of SHA-256 values and its token, crosswalk 0.3.1 and six example files. Every sealed file is copied byte for byte and checked against the
+SHA-256 pinned below; the build stops on any difference.
 Each Part, Requirement and Annex gets a page at https://datalicensingstandard.org/v0.1/<id>/ whose sealed block
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
 the Markdown copies put together give back the sealed source byte for byte, and that the words of every page's
@@ -32,9 +34,31 @@ SCHEMA_FILES = {
     "tdls-ai-vendor-declaration.schema.json": "7abafb0f17069c25e3576fc80aba148976a4f061f21af1f0a91d973cc81653ba",
     "example-declaration.json":               "5fb0cdc4fe3ce1873d83be3566b96d5bd892c70302e93e4fec18d6374c4f0071",
     "crosswalk-0.3.0.json":                   "edd3995f5f400eb55a570be690797c6d4de8fd1cead145b17b7e5abf603737cc",
-    "validate.py":                            None,
     "LICENSE":                                None,
+    # validator 0.3.1 and the files published with the binding profile; each value is its line in the profile's list
+    "validate.py":                            "383f43b4457f4d715ceadaf1d5fe4c046df8357ba05245f144fcdcfb29989ca3",
+    "crosswalk-0.3.1.json":                   "d344ddb85b1942f8bceba081c05f2c7215f6e48de9800ddf095120e272715d94",
+    "example-license-reading.json":           "068c13c94cde031b09d8b20be7a6e811bae4fe8725ec1210b7b21f8de06a0a9e",
+    "example-croissant.json":                 "b07c15c32b57cf7a1a189ec4d2abce429d5daabfe19d18d632b20c23d3276729",
+    "example-declaration-attested.json":      "d49937cdb3a54792e8ea7fb9030dd2fc6baf3f35a861e7147894332b1d36bbfa",
+    "example-declaration-conflict.json":      "dc4bb3513bdf1a037ea450c77ebe05e5ac8c1e79c9efc0050ce483a7fc134cda",
+    "example-declaration-fee.json":           "85439f8575d6827c617d4a17b12ba9e9547d5eb8b7f06fd72d51c52d49063384",
+    "example-declaration-gap.json":           "edb5d1edac5bb6fb892a3c31782ba0894c32cab025aef4d9d859f243c2695337",
 }
+# The binding profile, as published at the venue commit below (read 2026-12-04): the profile, the list of SHA-256 values
+# of the profile and of the schema files named in BP_SCHEMA, and the RFC 3161 token over that list.
+PROFILE_COMMIT = "592e0d4d7c8a84dedb1303b4f5f8708e5512b65d"
+BP = "TDLS-AI-Binding-Profile-v1.0"
+BP_PATH = "/binding-profile/v1.0/"
+BP_SEALED = {
+    f"{BP}.md":         "dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0",
+    f"{BP}.sha256":     "320a7d198f24132e417323d26cf7a18b784fc434dfae6a15c88b1477fb355a42",
+    f"{BP}.sha256.tsr": "c4da5a0c7735efa98a0d6e67add658e13b93a0963fa0d41c425894a86e584879",
+}
+BP_SCHEMA = ["validate.py", "crosswalk-0.3.1.json", "example-license-reading.json", "example-croissant.json",
+             "example-declaration-attested.json", "example-declaration-conflict.json", "example-declaration-fee.json",
+             "example-declaration-gap.json"]
+CHANGED = "2026-12-04"    # the date of the pages this build changes: the profile's page, the schema page, the home page, the contents
 V0_SHA = "626b49613704368ae40b17d5cbbe20dfd3559961883d25cb8a1e9366dd21bf86"
 V0_ARCHIVE = f"{VENUE}/commit/9ef537703d4ef6d2fe7114da85f2dd584f31ba78"
 
@@ -296,10 +320,10 @@ def ld_standard(fm, full=False, parts=None, h=None):
                   "hasPart": parts or []})
     return n
 
-def ld_page(url, name, desc, typ="WebPage", about=None, crumbs=None):
+def ld_page(url, name, desc, typ="WebPage", about=None, crumbs=None, modified=None):
     about = about or STD_ID
     g = [{"@type": typ, "@id": url + "#webpage", "url": url, "name": name, "description": desc, "inLanguage": "en",
-          "isPartOf": {"@id": SITE_ID}, "about": {"@id": about}, "thumbnailUrl": OG, "dateModified": BUILD_DATE},
+          "isPartOf": {"@id": SITE_ID}, "about": {"@id": about}, "thumbnailUrl": OG, "dateModified": modified or BUILD_DATE},
          {"@type": "WebSite", "@id": SITE_ID, "url": SITE + "/", "name": SITE_NAME[0], "alternateName": SITE_NAME[1],
           "inLanguage": "en", "publisher": {"@id": PERSON_ID}}]
     if crumbs:
@@ -340,7 +364,8 @@ FONTS_PRELOAD = ("inter-latin-400-normal", "ibm-plex-mono-latin-500-normal", "eb
 def jsonld(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
 
-def page(*, title, desc, path, body, current=None, wide=False, req=False, home=False, fm, ld=None, md=None, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
+def page(*, title, desc, path, body, current=None, wide=False, req=False, home=False, fm, ld=None, md=None, md_title="This section as sealed",
+         venue_commit=VENUE_COMMIT, verify_href="/verify/", license_html=None, license_rel=True, source_alt=True, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
     nav = "".join(f'<a href="{u}"{" class=\"pdf\"" if t == "PDF" else ""}{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     canon = f"{SITE}{path}"
     cls = ' class="home"' if home else (' class="wide"' if wide else (' class="rpage"' if req else ""))
@@ -356,15 +381,13 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 <meta name="robots" content="{robots}">
 <meta name="author" content="{e(fm["author"])}">
 <meta name="keywords" content="{e(", ".join(KEYWORDS))}">
-{f'<link rel="canonical" href="{canon}">{chr(10)}' if path != "/404.html" else ""}<link rel="license" href="/{V}/part-7/">
-<meta name="format-detection" content="telephone=no">
+{f'<link rel="canonical" href="{canon}">{chr(10)}' if path != "/404.html" else ""}{f'<link rel="license" href="/{V}/part-7/">{chr(10)}' if license_rel else ""}<meta name="format-detection" content="telephone=no">
 {"".join(f'<link rel="preload" href="/assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>{chr(10)}' for f in FONTS_PRELOAD)}{'<link rel="preload" href="/assets/device/plate.webp" as="image" fetchpriority="high">' + chr(10) if home else ""}{CSS_LINK}
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="alternate" type="text/markdown" href="/{SRC}" title="The sealed source text">
-{f'<link rel="alternate" type="text/markdown" href="{md}" title="This section as sealed">{chr(10)}' if md else ""}<meta property="og:site_name" content="{e(fm["title_display"])} ({e(fm["short_name"])})">
+{f'<link rel="alternate" type="text/markdown" href="/{SRC}" title="The sealed source text">{chr(10)}' if source_alt else ""}{f'<link rel="alternate" type="text/markdown" href="{md}" title="{md_title}">{chr(10)}' if md else ""}<meta property="og:site_name" content="{e(fm["title_display"])} ({e(fm["short_name"])})">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 {f'<meta property="og:url" content="{canon}">{chr(10)}' if path != "/404.html" else ""}<meta property="og:type" content="website">
@@ -390,8 +413,8 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 </main>
 <footer class="site"><div class="in">
 <p>{e(fm["capacity"])} {ONE_AUTHOR_HTML}</p>
-<p>{e(fm["license"])} Full terms: <a href="/{V}/part-7/">Part 7</a>.</p>
-<p>The sealed files are the authority for this text: <a href="/verify/">verify them</a>. Venue: <a href="{VENUE}">{VENUE.replace("https://", "")}</a>, commit <span class="hash">{VENUE_COMMIT[:7]}</span>.</p>
+<p>{license_html or f'{e(fm["license"])} Full terms: <a href="/{V}/part-7/">Part 7</a>.'}</p>
+<p>The sealed files are the authority for this text: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}">{VENUE.replace("https://", "")}</a>, commit <span class="hash">{venue_commit[:7]}</span>.</p>
 <p><a href="/colophon/"{' aria-current="page"' if path == "/colophon/" else ""}>Colophon</a> · <a href="/{V}/part-0/#conflict-disclosure">Conflict disclosure</a></p>
 </div></footer>
 </body>
@@ -430,6 +453,32 @@ def main():
         (out / SCHEMA_DIR / name).write_bytes(b)
     sid_in_schema = json.loads((out / SCHEMA_DIR / "tdls-ai-vendor-declaration.schema.json").read_text())["$id"]
     if sid_in_schema != SCHEMA_ID: die(f"the schema's $id is {sid_in_schema}, not {SCHEMA_ID}")
+    # the binding profile, its list and its token, byte for byte; every line of the list must name a file served here with that SHA-256
+    for name, want in BP_SEALED.items():
+        b = (a.venue / name).read_bytes()
+        if sha(b) != want: die(f"{name} has SHA-256 {sha(b)}, not the sealed {want}")
+        (out / name).write_bytes(b)
+    bp_list = [re.fullmatch(r"([0-9a-f]{64})  (\S+)", l) for l in (out / f"{BP}.sha256").read_text().splitlines()]
+    if not all(bp_list): die(f"{BP}.sha256 has a line not in sha256sum's form")
+    bp_list = [(m.group(2), m.group(1)) for m in bp_list]
+    if [n for n, _ in bp_list] != [f"{BP}.md"] + [f"schema/{n}" for n in BP_SCHEMA]: die(f"{BP}.sha256 does not list the nine expected files in order")
+    served = lambda n: out / SCHEMA_DIR / n.removeprefix("schema/") if n.startswith("schema/") else out / n
+    for n, hx in bp_list:
+        if sha(served(n).read_bytes()) != hx: die(f"{n} served here does not have the SHA-256 the profile's list gives")
+    BP_SUMS = dict(bp_list)
+    # the venue README's words for these files and for verifying the profile's seal, used as written (checked here)
+    readme = (a.venue / "README.md").read_text()
+    bp_readme = readme[readme.index("## The binding profile\n"):readme.index("\n## License\n")]
+    bp_what = {}
+    for m in re.finditer(r"(?m)^\| (`[^|]+`) \| ([^|]+) \|$", bp_readme):
+        for n in re.findall(r"`([^`]+)`", m.group(1)): bp_what[n] = m.group(2).strip()
+    if set(bp_what) != {f"{BP}.md", f"{BP}.sha256", f"{BP}.sha256.tsr"} | {f"schema/{n}" for n in BP_SCHEMA}: die("the README's table for the binding profile names other files")
+    def from_bp(md, s):
+        if s not in md: die(f"the binding profile does not carry: {s[:60]}")
+        return s
+    def from_readme(s):
+        if s not in bp_readme: die(f"the README's section on the binding profile does not carry: {s[:60]}")
+        return s
 
     md_bytes = (out / SRC).read_bytes(); h = sha(md_bytes)
     md = md_bytes.decode("utf-8")
@@ -543,15 +592,24 @@ def main():
             rows.append(f'<li><a href="/{V}/{sid}/"><em>{e(label(kind, num))}</em><span>{e(t)}</span></a></li>')
         return f'<ul class="toc">{"".join(rows)}</ul>'
     version_line = f'{e(fm["version"])} · {e(fm["date"])} · {e(fm["author"])}'
+    # the binding profile's title line, as written in the profile
+    bp_bytes = (out / f"{BP}.md").read_bytes(); bp_md = bp_bytes.decode("utf-8")
+    bp_head = re.match(r"# (TDLS-AI Binding Profile v1\.0)\n\n(Version 1\.0 \(v1\.0\)), (\d{4}-\d\d-\d\d)\. ([^.]+)\. (A companion to The Data Licensing Standard for AI \(TDLS-AI\) v0\.1\.) ", bp_md)
+    if not bp_head or bp_head.group(4) != fm["author"]: die("the binding profile's title and first line are not as expected")
+    bp_title, bp_date, bp_companion = bp_head.group(1), bp_head.group(3), bp_head.group(5)
+    if bp_date != CHANGED: die(f"the binding profile is dated {bp_date}")
+    # the one line on the home page and on the contents page that links the profile (lettered 2026-12-04)
+    companion = f'<ul class="toc companion"><li><a href="{BP_PATH}"><em>Companion</em><span>{e(bp_title)}</span></a></li></ul>'
     contents = f"""<p class="kicker">{kick(fm["short_name"] + " " + V)} · Contents</p>
 <h1>Contents</h1>
 <p>Each Part, Requirement and Annex of the sealed text has its own page and a Markdown copy. {e(fm["short_name"])} {V} R8 is at <a href="/{V}/r8/">/{V}/r8/</a>; question 10 of Part 4 is at <a href="/{V}/part-4/#q10">/{V}/part-4/#q10</a>.</p>
 {toc_html()}
-<p class="note">{version_line}. The whole source: <a href="/{SRC}">{SRC}</a>. The PDF: <a href="/TDLS-AI-v0.1.pdf">TDLS-AI-v0.1.pdf</a>, 83 pages.</p>"""
+<p class="note">{version_line}. The whole source: <a href="/{SRC}">{SRC}</a>. The PDF: <a href="/TDLS-AI-v0.1.pdf">TDLS-AI-v0.1.pdf</a>, 83 pages.</p>
+{companion}"""
     cdesc = "The Parts, Requirements and Annexes of The Data Licensing Standard for AI, version 0.1, each at its own address."
     (out / V / "index.html").write_text(page(title=f"Contents · {fm['short_name']} {V}", desc=cdesc,
                                              path=f"/{V}/", body=contents, current=f"/{V}/", fm=fm,
-                                             ld=ld_page(f"{SITE}/{V}/", f"Contents · {fm['short_name']} {V}", cdesc, typ="CollectionPage", crumbs=[("Home", SITE + "/"), ("Contents", f"{SITE}/{V}/")]) + [ld_standard(fm), ld_person(fm)]))
+                                             ld=ld_page(f"{SITE}/{V}/", f"Contents · {fm['short_name']} {V}", cdesc, typ="CollectionPage", crumbs=[("Home", SITE + "/"), ("Contents", f"{SITE}/{V}/")], modified=CHANGED) + [ld_standard(fm), ld_person(fm)]))
 
     # the home page: the cover, as a page. The plate and the black band carry the cover's words (the sealed PDF, page 1,
     # checked below), the front matter's fields and Part 4's sealed rows, with the site's links and the switch; the
@@ -634,6 +692,7 @@ def main():
 <h2>Contents</h2>
 <p class="note">Each Part, Requirement and Annex has its own page, at /{V}/&lt;id&gt;/, with a Markdown copy of its sealed text.</p>
 {toc_html()}
+{companion}
 </section>
 <section class="more" id="questions">
 <p class="kicker">Three of the 25 questions · Part 4</p>
@@ -651,35 +710,66 @@ def main():
     htitle, hdesc = f"{fm['title_display']} ({fm['short_name']}) {V}", f"{fm['subtitle']}. {fm['scope_line']}"
     parts = [{"@type": "CreativeWork", "@id": f"{SITE}/{V}/{sid}/#section", "name": nav_title(kind, num, t), "url": f"{SITE}/{V}/{sid}/", "position": i + 1}
              for i, (sid, kind, num, t) in enumerate(toc)]
-    hgraph = ld_page(SITE + "/", htitle, hdesc) + [ld_standard(fm, full=True, parts=parts, h=h), ld_person(fm, full=True)]
+    hgraph = ld_page(SITE + "/", htitle, hdesc, modified=CHANGED) + [ld_standard(fm, full=True, parts=parts, h=h), ld_person(fm, full=True)]
     (out / "index.html").write_text(page(title=htitle, desc=hdesc, path="/", body=home, home=True, fm=fm, ld=hgraph))
 
-    sfiles = [("tdls-ai-vendor-declaration.schema.json", "The vendor declaration schema (JSON Schema 2020-12), version 0.3.0"),
-              ("example-declaration.json", "An example declaration"),
-              ("validate.py", "The validator, with the converter for a record in the form of OASIS Data Provenance Metadata Version 1.0, Committee Specification Draft 01"),
-              ("crosswalk-0.3.0.json", "The crosswalk of Annex A, machine-readable"),
-              ("LICENSE", "The MIT License of the schema, the example, the validator and the crosswalk file")]
-    rows = "".join(f'<tr><td data-label="File"><a href="/{SCHEMA_DIR}/{n}">{n}</a></td><td data-label="What it is">{e(d)}</td><td data-label="SHA-256" class="hash">{sha((out / SCHEMA_DIR / n).read_bytes())}</td></tr>' for n, d in sfiles)
+    # the README's descriptions, as written; the profile's files link to the profile, and each of them carries its value in the profile's list
+    def what(n):
+        return re.sub(r"\bthe profile\b", f'<a href="{BP_PATH}">the profile</a>', inline_md(bp_what[f"schema/{n}"]), count=1)
+    decl4 = [n for n in BP_SCHEMA if n.startswith("example-declaration-")]
+    sfiles = [("tdls-ai-vendor-declaration.schema.json", e("The vendor declaration schema (JSON Schema 2020-12), version 0.3.0")),
+              ("example-declaration.json", e("An example declaration")),
+              ("validate.py", what("validate.py")),
+              ("crosswalk-0.3.0.json", e("The crosswalk of Annex A, machine-readable")),
+              ("crosswalk-0.3.1.json", what("crosswalk-0.3.1.json")),
+              ("example-license-reading.json", what("example-license-reading.json")),
+              ("example-croissant.json", what("example-croissant.json"))] + \
+             [(n, what(n) if i == 0 else None) for i, n in enumerate(decl4)] + \
+             [("LICENSE", e("The MIT License of the schema, the example, the validator and the crosswalk file"))]
+    for n in BP_SCHEMA:
+        if sha((out / SCHEMA_DIR / n).read_bytes()) != BP_SUMS[f"schema/{n}"]: die(f"schema/{n}: not the value in the profile's list")
+    def srow(n, d):
+        hx = BP_SUMS.get(f"schema/{n}") or sha((out / SCHEMA_DIR / n).read_bytes())
+        cell = "" if d is None else f'<td data-label="What it is"{f" rowspan={chr(34)}{len(decl4)}{chr(34)}" if n == decl4[0] else ""}>{d}</td>'
+        grp = "" if n not in decl4 else f' class="grp{" first" if n == decl4[0] else " last" if n == decl4[-1] else ""}"'
+        return f'<tr{grp}><td data-label="File"><a href="/{SCHEMA_DIR}/{n}">{n}</a></td>{cell}<td data-label="SHA-256" class="hash">{hx}</td></tr>'
+    rows = "".join(srow(n, d) for n, d in sfiles)
+    read_license = from_readme(".venv/bin/python validate.py read-license example-license-reading.json --declaration example-declaration.json")
+    rl_says = from_readme("It prints which blocks of the declaration are populated for each warranty in the buyer's file, each answer it marks with `[pin]`, and, where it marks none, the Specifications Pin with the declaration's SHA-256 filled in. Scoring is the buyer's. A buyer writes its own input file from the rows of `license_forms` in `schema/crosswalk-0.3.1.json`. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or the form check cannot run.")
+    croissant_lead = from_readme("To turn a dataset description in the form of the MLCommons Croissant Format Specification, Version 1.1, into a partial declaration:")
+    bridge = from_readme(".venv/bin/python validate.py bridge-croissant example-croissant.json")
+    bc_says = from_readme("It prints the partial declaration on standard output and, on standard error, each unwritten Annex A block, marked missing or partial. The result is partial and unsigned.")
+    rl_head = from_readme("Read a license against a declaration")
     schema_pg = f"""<p class="kicker">{kick(fm["short_name"] + " " + V)} · Annex A</p>
 <h1>The vendor declaration schema, 0.3.0</h1>
 <p>The schema answers at the address in its <code>$id</code>, byte for byte as published at the venue:</p>
 <p class="hash"><a href="/{SCHEMA_DIR}/tdls-ai-vendor-declaration.schema.json">{SCHEMA_ID}</a></p>
 <div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p>The validator published with v0.1 remains at the venue, <a href="{VENUE}/blob/{VENUE_COMMIT}/schema/validate.py">commit {VENUE_COMMIT[:7]}</a>.</p>
+<p>The SHA-256 values of <code>validate.py</code> 0.3.1, <code>crosswalk-0.3.1.json</code> and the six example files published with <a href="{BP_PATH}">the binding profile</a> are the values in its list, <a href="{BP_PATH}#seal">time-stamped under RFC 3161</a>.</p>
 <p>The text that defines the fields is <a href="/{V}/annex-a/">Annex A</a>. To validate a declaration, from a folder holding these files:</p>
 <pre><code>python3 -m venv .venv</code></pre>
 <pre><code>.venv/bin/pip install jsonschema rfc3339-validator</code></pre>
 <pre><code>.venv/bin/python validate.py tdls-ai-vendor-declaration.schema.json example-declaration.json</code></pre>
-<p>The last command prints <code>valid: example-declaration.json conforms to TDLS-AI Vendor Declaration (The Data Licensing Standard for AI, v0.1) ({SCHEMA_ID})</code>. A declaration that validates has the right fields; validation scores nothing.</p>"""
+<p>The last command prints <code>valid: example-declaration.json conforms to TDLS-AI Vendor Declaration (The Data Licensing Standard for AI, v0.1) ({SCHEMA_ID})</code>. A declaration that validates has the right fields; validation scores nothing.</p>
+<h2 id="read-license">{e(rl_head)}</h2>
+<p>After the install commands above:</p>
+<pre><code>{e(read_license)}</code></pre>
+<p>{inline_md(rl_says)}</p>
+<p id="bridge-croissant">{e(croissant_lead)}</p>
+<pre><code>{e(bridge)}</code></pre>
+<p>{e(bc_says)}</p>"""
     (out / "schema").mkdir(exist_ok=True)
     sdesc = "The machine-readable vendor declaration of The Data Licensing Standard for AI, version 0.1: schema 0.3.0, example, validator and crosswalk."
     for p in ("schema", SCHEMA_DIR):
         stitle = f"The vendor declaration schema 0.3.0 · {fm['short_name']} {V}"
-        sg = ld_page(f"{SITE}/schema/", stitle, sdesc, about=SCHEMA_ID, crumbs=[("Home", SITE + "/"), ("Schema", f"{SITE}/schema/")])
+        sg = ld_page(f"{SITE}/schema/", stitle, sdesc, about=SCHEMA_ID, crumbs=[("Home", SITE + "/"), ("Schema", f"{SITE}/schema/")], modified=CHANGED)
         sg += [{"@type": "MediaObject", "@id": SCHEMA_ID, "name": schema_json.get("title", "The vendor declaration schema"), "url": SCHEMA_ID,
                 "contentUrl": SCHEMA_ID, "version": "0.3.0", "encodingFormat": "application/schema+json", "license": PART7, "isPartOf": {"@id": STD_ID},
                 "author": {"@id": PERSON_ID}, "sha256": sha((out / SCHEMA_DIR / "tdls-ai-vendor-declaration.schema.json").read_bytes())},
                ld_standard(fm), ld_person(fm)]
-        (out / p / "index.html").write_text(page(title=stitle, desc=sdesc, path="/schema/", body=schema_pg, current="/schema/", wide=True, fm=fm, ld=sg))
+        (out / p / "index.html").write_text(page(title=stitle, desc=sdesc, path="/schema/", body=schema_pg, current="/schema/", wide=True, fm=fm, ld=sg,
+                                                 venue_commit=PROFILE_COMMIT))
 
     vfiles = [("TDLS-AI-v0.1.pdf", "The document, 83 pages"), ("TDLS-AI-v0.1.md", "The Markdown source of the document's text"),
               ("TDLS-AI-v0.1.sha256", "The SHA-256 of the PDF and of the source text"),
@@ -706,6 +796,70 @@ def main():
     vtitle, vdesc = f"Verify the seal · {fm['short_name']} {V}", "Check the SHA-256 values and the RFC 3161 time-stamp tokens of The Data Licensing Standard for AI, version 0.1."
     (out / "verify" / "index.html").write_text(page(title=vtitle, desc=vdesc, path="/verify/", body=verify, current="/verify/", wide=True, fm=fm,
                                                     ld=ld_page(f"{SITE}/verify/", vtitle, vdesc, crumbs=[("Home", SITE + "/"), ("Verify the seal", f"{SITE}/verify/")]) + [ld_standard(fm), ld_person(fm)]))
+
+    # the binding profile (lettered 2026-12-04): a page built from TDLS-AI-Binding-Profile-v1.0.md, its words checked against the
+    # file, with the profile's list, its token and the two verify commands of the venue README's section "The binding profile"
+    bp_url = SITE + BP_PATH
+    bp_frag = pandoc(bp_md, "html5")
+    bp_frag = re.sub(r'(<col)\s+style="[^"]*"', r"\1", bp_frag)
+    bp_frag = dress_tables(bp_frag, "binding-profile")
+    bp_frag = link_refs(bp_frag, "binding-profile")
+    bp_lead = "This profile gives one way to reference the vendor's signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects."
+    if bp_lead not in bp_md: die("the binding profile no longer carries its lead sentence")
+    bp_desc = f"{bp_title}, {bp_date}. {bp_companion} {bp_lead}"
+    bp_files = [f"{BP}.md", f"{BP}.sha256", f"{BP}.sha256.tsr"] + [f"schema/{n}" for n in BP_SCHEMA]
+    bp_href = lambda n: f"/{SCHEMA_DIR}/{n.removeprefix('schema/')}" if n.startswith("schema/") else f"/{n}"
+    bp_decl4 = [f"schema/{n}" for n in BP_SCHEMA if n.startswith("example-declaration-")]
+    def bp_row(n):
+        hx = BP_SUMS.get(n) or sha((out / n).read_bytes())
+        if n in bp_decl4 and n != bp_decl4[0]: cell = ""
+        else: cell = f'<td data-label="What it is"{f" rowspan={chr(34)}{len(bp_decl4)}{chr(34)}" if n == bp_decl4[0] else ""}>{inline_md(bp_what[n])}</td>'
+        grp = "" if n not in bp_decl4 else f' class="grp{" first" if n == bp_decl4[0] else " last" if n == bp_decl4[-1] else ""}"'
+        return f'<tr{grp}><td data-label="File"><a href="{bp_href(n)}">{n}</a></td>{cell}<td data-label="SHA-256 of the file served here" class="hash">{hx}</td></tr>'
+    bp_dl = "".join(f"<pre><code>curl -O {SITE}/{n}</code></pre>" if not n.startswith("schema/") else
+                    f"<pre><code>curl --create-dirs -o {n} {SITE}{bp_href(n)}</code></pre>" for n in bp_files)
+    seal_h = from_readme("Verify the profile's seal")
+    chk_lead, chk_cmd, chk_says = (from_readme("Check the files against the list:"), from_readme(f"sha256sum -c {BP}.sha256"),
+                                   from_readme("It prints one line ending in `OK` for each file."))
+    ts_lead = from_readme('Verify the token against the list, with the root certificate named under "Verify the seal":')
+    ts_cmd = from_readme(f"openssl ts -verify -data {BP}.sha256 -in {BP}.sha256.tsr -CAfile /etc/ssl/certs/DigiCert_Trusted_Root_G4.pem")
+    ts_says = from_readme("It prints `Verification: OK`, after a line on standard error that names OpenSSL's configuration file.")
+    if "A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1." != bp_companion: die("the profile's companion line changed")
+    bp_body = f"""<p class="kicker">{kick("A companion to " + fm["short_name"] + " " + V)}</p>
+<div class="sealed bp" data-document="{BP}" data-source-sha256="{sha(bp_bytes)}">
+{bp_frag}</div>
+<section class="bpseal" id="seal">
+<h2>{e(seal_h)}</h2>
+<div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256 of the file served here</th></tr></thead><tbody>{"".join(bp_row(n) for n in bp_files)}</tbody></table></div>
+<p>Download the eleven files into one folder. The list names nine of them, eight under <code>schema/</code>, and these commands put each file in place:</p>
+{bp_dl}
+<p>{e(chk_lead)}</p>
+<pre><code>{e(chk_cmd)}</code></pre>
+<p>{inline_md(chk_says)}</p>
+<p>{e(ts_lead).replace("&quot;Verify the seal&quot;", '&quot;<a href="/verify/">Verify the seal</a>&quot;')}</p>
+<pre><code>{e(ts_cmd)}</code></pre>
+<p>{inline_md(ts_says)}</p>
+<p>The same files, with the same SHA-256 values, are published at the venue: <a href="{VENUE}">{VENUE.replace("https://", "")}</a>, commit <span class="hash">{PROFILE_COMMIT}</span>.</p>
+</section>
+<dl class="record">
+<dt>Address</dt><dd><a href="{bp_url}">{bp_url}</a></dd>
+<dt>Links</dt><dd>The links on requirement, Part, Annex and question numbers are added by this site; the words of the sealed text are unchanged.</dd>
+<dt>The profile as sealed</dt><dd><a href="/{BP}.md">/{BP}.md</a>, SHA-256 <span class="hash">{sha(bp_bytes)}</span></dd>
+</dl>"""
+    got = words(re.sub(r"<[^>]+>", " ", re.search(r'<div class="sealed bp"[^>]*>(.*?)</div>\n<section class="bpseal"', bp_body, re.S).group(1)))
+    want = words(re.sub(r"(?m)^\s*(?:\d\.  |\d\d\. |-   )", "", pandoc(bp_md, "plain")))
+    if got != want:
+        i = next((n for n, (x, y) in enumerate(zip(got, want)) if x != y), min(len(got), len(want)))
+        die(f"the binding profile's page differs from the file at word {i}: {got[i:i+6]} against {want[i:i+6]}")
+    bp_node = {"@type": "CreativeWork", "@id": bp_url + "#profile", "name": bp_title, "url": bp_url, "version": "1.0", "datePublished": bp_date,
+               "author": {"@id": PERSON_ID}, "isBasedOn": {"@id": STD_ID}, "inLanguage": "en", "license": "https://creativecommons.org/licenses/by/4.0/",
+               "encoding": {"@type": "MediaObject", "contentUrl": f"{SITE}/{BP}.md", "encodingFormat": "text/markdown", "sha256": sha(bp_bytes)}}
+    (out / BP_PATH.strip("/")).mkdir(parents=True)
+    (out / BP_PATH.strip("/") / "index.html").write_text(page(
+        title=bp_title, desc=bp_desc, path=BP_PATH, body=bp_body, wide=True, fm=fm, md=f"/{BP}.md", md_title="The profile as sealed",
+        venue_commit=PROFILE_COMMIT, verify_href="#seal", license_html=e(from_bp(bp_md, "Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.")),
+        license_rel=False, source_alt=False,
+        ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=bp_date) + [bp_node, ld_standard(fm), ld_person(fm)]))
 
     # the colophon, as printed on page 3 of the sealed PDF (checked word for word below)
     lic1, lic2 = fm["license"].split(". ", 1)
@@ -840,11 +994,13 @@ Sitemap: {SITE}/sitemap.xml
              f"- [The venue]({VENUE}): the same sealed files, commit {VENUE_COMMIT}", ""]
     (out / "llms.txt").write_text("\n".join(llms))
     (out / "llms-full.txt").write_bytes(md_bytes)                    # the sealed source, byte for byte, under the name AI tools look for
-    pages = ["/", f"/{V}/"] + [f"/{V}/{s}/" for s, *_ in toc] + ["/schema/", "/verify/", "/colophon/", "/security-elements/"]
+    pages = ["/", f"/{V}/"] + [f"/{V}/{s}/" for s, *_ in toc] + ["/schema/", "/verify/", "/colophon/", "/security-elements/", BP_PATH]
     files = [f"/{SRC}", "/TDLS-AI-v0.1.pdf", f"/{SCHEMA_DIR}/tdls-ai-vendor-declaration.schema.json"]
+    lastmod = lambda u: CHANGED if u in ("/", f"/{V}/", "/schema/", BP_PATH) else BUILD_DATE
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                     + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n" for u in pages)
-                                     + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-11-24</lastmod></url>\n" for u in files) + "</urlset>\n")
+                                     + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{lastmod(u)}</lastmod></url>\n" for u in pages)
+                                     + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-11-24</lastmod></url>\n" for u in files)
+                                     + f"<url><loc>{SITE}/{BP}.md</loc><lastmod>{bp_date}</lastmod></url>\n" + "</urlset>\n")
     (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     (out / "CNAME").write_text("datalicensingstandard.org\n")
     (out / ".nojekyll").write_text("")

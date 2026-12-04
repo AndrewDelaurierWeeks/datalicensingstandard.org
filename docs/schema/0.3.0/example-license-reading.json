@@ -1,0 +1,88 @@
+{
+  "reading_file_version": "0.3.1",
+  "license": {
+    "name": "Example Tagged License",
+    "version": "Version 1.0"
+  },
+  "clauses": {
+    "specifications": "1.4",
+    "conformity_warranty": "8.1(b)",
+    "additional_parameters": "Schedule 1",
+    "merger": "14.2"
+  },
+  "pin": {
+    "requirement_tiers": [
+      "R1:M",
+      "R2:D",
+      "R3:M",
+      "R10:met"
+    ],
+    "no_gap_requirements": [
+      "R1",
+      "R2"
+    ]
+  },
+  "warranties": [
+    {
+      "clause": "8.1(a)",
+      "label": "rights, consents and lawful basis",
+      "requirements": [
+        "R2"
+      ]
+    },
+    {
+      "clause": "8.1(b)",
+      "label": "conformity to the specifications",
+      "requirements": [
+        "R1",
+        "R5"
+      ]
+    },
+    {
+      "clause": "8.1(c)",
+      "label": "lawful creation, gathering and provision",
+      "requirements": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "clause": "8.1(d)",
+      "label": "no health, financial-institution or otherwise restricted information",
+      "requirements": [
+        "R3",
+        "R6",
+        "R11"
+      ]
+    },
+    {
+      "clause": "8.1(e)",
+      "label": "no malicious code",
+      "requirements": []
+    }
+  ],
+  "parameters": {
+    "AI Training": "Permitted"
+  },
+  "parties": [
+    {
+      "name": "Example Vendor Ltd",
+      "roles": [
+        "vendor"
+      ]
+    },
+    {
+      "name": "Example Marketplace Inc",
+      "roles": [
+        "marketplace",
+        "redaction_provider"
+      ]
+    },
+    {
+      "name": "Example Broker LLC",
+      "roles": [
+        "broker"
+      ]
+    }
+  ]
+}

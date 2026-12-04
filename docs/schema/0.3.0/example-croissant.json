@@ -1,0 +1,32 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/",
+    "prov": "http://www.w3.org/ns/prov#"
+  },
+  "@type": "sc:Dataset",
+  "dct:conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "work-orders-2019-2025",
+  "description": "Completed work orders with linked invoices, 12,400 records",
+  "license": "https://example.com/terms/training-only",
+  "creator": {
+    "@type": "Organization",
+    "name": "Example Vendor Ltd"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Example Vendor Ltd"
+  },
+  "isLiveDataset": false,
+  "usageInfo": "Training and evaluation use only; no resale",
+  "prov:wasGeneratedBy": "Export from the production database, filtered to closed jobs",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "name": "work-orders.parquet",
+      "contentUrl": "https://example.com/work-orders.parquet",
+      "encodingFormat": "application/x-parquet",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  ]
+}

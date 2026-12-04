@@ -6,7 +6,7 @@ The sealed files are published at https://github.com/AndrewDelaurierWeeks/data-l
 
 ## Build
 
-From a checkout of the venue at commit de671fb:
+From a checkout of the venue at commit 592e0d4:
 
 ```
 python3 build/build.py --venue PATH_TO_VENUE --out docs
@@ -22,4 +22,4 @@ For search and AI tools: each section page has a description drawn from its own 
 
 ## License
 
-The sealed files, and the text of the document in `docs/`, are under the license stated in Part 7 of the document; the few sentences the site adds to its pages are under the same Creative Commons Attribution 4.0 International license. The build script, the stylesheet and `hero.js` are under the MIT License (`build/LICENSE`). The files in `build/assets/device/` and `build/assets/icons/`, `build/assets/apple-touch-icon.png`, and `device.webp` and `face.webp` in `build/assets/security/`, come from the cover engraving, which Part 7 places under the same Creative Commons Attribution 4.0 International license as the text. The fonts in `build/assets/fonts/` are under the SIL Open Font License 1.1; each family's copyright line is in its OFL file.
+The sealed files, and the text of the document in `docs/`, are under the license stated in Part 7 of the document; the few sentences the site adds to its pages are under the same Creative Commons Attribution 4.0 International license. The text of the binding profile is under the terms the profile states. The build script, the stylesheet and `hero.js` are under the MIT License (`build/LICENSE`). The files in `build/assets/device/` and `build/assets/icons/`, `build/assets/apple-touch-icon.png`, and `device.webp` and `face.webp` in `build/assets/security/`, come from the cover engraving, which Part 7 places under the same Creative Commons Attribution 4.0 International license as the text. The fonts in `build/assets/fonts/` are under the SIL Open Font License 1.1; each family's copyright line is in its OFL file.

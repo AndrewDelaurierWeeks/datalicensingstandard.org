@@ -1,0 +1,1109 @@
+{
+  "crosswalk_version": "0.3.1",
+  "schema_id": "https://datalicensingstandard.org/schema/0.3.0/tdls-ai-vendor-declaration.schema.json",
+  "direction": "outside field into Annex A; the reverse direction is not defined",
+  "classes": {
+    "carried": "its value can be written into the Annex A field as it stands",
+    "stricter": "the Annex A field asks for more on the part it covers",
+    "not carried": "Annex A has no field for it"
+  },
+  "reading": "The classes are the author's reading on the date opened. No publisher named here reviewed or endorsed this mapping. The classes compare fields only: a declaration completes no outside form, and nothing in the mapping says that a declaration meets the specification, the template or the statute the outside form belongs to.",
+  "conversion_follows": "oasis-prov-meta-1.0-csd01",
+  "conversions": {
+    "convert": "oasis-prov-meta-1.0-csd01",
+    "bridge-croissant": "croissant-1.1"
+  },
+  "specifications": [
+    {
+      "key": "oasis-prov-meta-1.0-csd01",
+      "publisher": "OASIS Open",
+      "title": "Data Provenance Metadata Version 1.0",
+      "stage": "Committee Specification Draft 01",
+      "date": "2026-05-07",
+      "fields": [
+        {
+          "outside_field": "Source: title",
+          "section": "5.2",
+          "annex_a_fields": [
+            "components[].description"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "Source: id",
+          "section": "5.2",
+          "annex_a_fields": [
+            "components[].component_id"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "Source: location",
+          "section": "5.2",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Source: issuer",
+          "section": "5.2",
+          "annex_a_fields": [
+            "components[].source"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Source: description",
+          "section": "5.2",
+          "annex_a_fields": [
+            "components[].description"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "Provenance: source",
+          "section": "5.3",
+          "annex_a_fields": [
+            "components[].source"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Provenance: origin",
+          "section": "5.3",
+          "annex_a_fields": [
+            "components[].custodians"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Provenance: origin-geography",
+          "section": "5.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Provenance: date",
+          "section": "5.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Provenance: previous-date",
+          "section": "5.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Provenance: generation-period",
+          "section": "5.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Provenance: generation-method",
+          "section": "5.3",
+          "annex_a_fields": [
+            "components[].collection_method"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "Provenance: format",
+          "section": "5.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Provenance: sub-provenance",
+          "section": "5.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Use: classification",
+          "section": "5.4",
+          "annex_a_fields": [
+            "health_data.present",
+            "financial_data.classes"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Use: consent",
+          "section": "5.4",
+          "annex_a_fields": [
+            "components[].rights_basis.basis_detail"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Use: data-risk-reducing",
+          "section": "5.4",
+          "annex_a_fields": [
+            "de_identification.method"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Use: processing",
+          "section": "5.4",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Use: storage",
+          "section": "5.4",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Use: license",
+          "section": "5.4",
+          "annex_a_fields": [
+            "components[].rights_basis.terms_traveling"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "Use: intended-purpose",
+          "section": "5.4",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Use: copyright",
+          "section": "5.4",
+          "annex_a_fields": [
+            "components[].rights_basis.basis_detail"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "Use: patent",
+          "section": "5.4",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "Use: trademark",
+          "section": "5.4",
+          "annex_a_fields": [],
+          "class": "not carried"
+        }
+      ]
+    },
+    {
+      "key": "croissant-1.1",
+      "publisher": "MLCommons Association",
+      "title": "Croissant Format Specification",
+      "stage": "Version 1.1",
+      "date": "2026-01-29",
+      "fields": [
+        {
+          "outside_field": "name",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [
+            "components[].component_id"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "description",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [
+            "components[].description"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "license",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [
+            "components[].rights_basis.terms_traveling"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "url",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "creator",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [
+            "components[].source"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "datePublished",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "dct:conformsTo",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "keywords",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "publisher",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [
+            "accountable_person.organization"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "version",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "dateCreated",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "dateModified",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "sameAs",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "sdLicense",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "inLanguage",
+          "section": "Dataset-level Information",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "distribution",
+          "section": "Modified and Added Properties",
+          "annex_a_fields": [
+            "delivery.manifest_hash"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "isLiveDataset",
+          "section": "Modified and Added Properties",
+          "annex_a_fields": [
+            "term.kind"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "citeAs",
+          "section": "Modified and Added Properties",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "sdVersion",
+          "section": "Modified and Added Properties",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "sha256",
+          "section": "Resources",
+          "annex_a_fields": [
+            "delivery.manifest_hash"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "recordSet",
+          "section": "RecordSets",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "prov:wasDerivedFrom",
+          "section": "Provenance Representation",
+          "annex_a_fields": [
+            "components[].source"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "prov:wasGeneratedBy",
+          "section": "Provenance Representation",
+          "annex_a_fields": [
+            "components[].collection_method"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "prov:wasAttributedTo",
+          "section": "Provenance Representation",
+          "annex_a_fields": [
+            "components[].custodians"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "usageInfo",
+          "section": "Data Use Conditions",
+          "annex_a_fields": [
+            "components[].rights_basis.terms_traveling"
+          ],
+          "class": "carried"
+        }
+      ]
+    },
+    {
+      "key": "eu-template-c-2025-5235",
+      "publisher": "European Commission",
+      "title": "Template for the Public Summary of Training Content for general-purpose AI models",
+      "stage": "C(2025) 5235 final",
+      "date": "2025-07-24",
+      "fields": [
+        {
+          "outside_field": "1.1 Provider identification",
+          "section": "1.1",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "1.2 Model identification",
+          "section": "1.2",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "1.3 Modalities, overall training data size and other characteristics",
+          "section": "1.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "2.1 Publicly available datasets",
+          "section": "2.1",
+          "annex_a_fields": [
+            "components[].source"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "2.2.1 Datasets commercially licensed by rightsholders or their representatives",
+          "section": "2.2.1",
+          "annex_a_fields": [
+            "components[].rights_basis"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "2.2.2 Private datasets obtained from other third parties",
+          "section": "2.2.2",
+          "annex_a_fields": [
+            "components[].collection_authority"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "2.3 Data crawled and scraped from online sources",
+          "section": "2.3",
+          "annex_a_fields": [
+            "components[].collection_method",
+            "components[].collection_authority"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "2.4 User data",
+          "section": "2.4",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "2.5 Synthetic data",
+          "section": "2.5",
+          "annex_a_fields": [
+            "synthetic_data.generators"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "2.6 Other sources of data",
+          "section": "2.6",
+          "annex_a_fields": [
+            "components[]"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "3.1 Respect of reservation of rights from text and data mining exception or limitation",
+          "section": "3.1",
+          "annex_a_fields": [
+            "components[].rights_basis.exclusion_mechanism"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "3.2 Removal of illegal content",
+          "section": "3.2",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "3.3 Other information (optional)",
+          "section": "3.3",
+          "annex_a_fields": [],
+          "class": "not carried"
+        }
+      ]
+    },
+    {
+      "key": "ca-civ-3111",
+      "publisher": "State of California",
+      "title": "Civil Code section 3111 (Assembly Bill 2013)",
+      "stage": "as republished at california.public.law",
+      "date": "2026-11-24",
+      "fields": [
+        {
+          "outside_field": "(a)(1)",
+          "section": "3111(a)(1)",
+          "annex_a_fields": [
+            "components[].source",
+            "components[].custodians"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "(a)(2)",
+          "section": "3111(a)(2)",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "(a)(3)",
+          "section": "3111(a)(3)",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "(a)(4)",
+          "section": "3111(a)(4)",
+          "annex_a_fields": [
+            "components[].description"
+          ],
+          "class": "carried"
+        },
+        {
+          "outside_field": "(a)(5)",
+          "section": "3111(a)(5)",
+          "annex_a_fields": [
+            "components[].rights_basis.basis"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "(a)(6)",
+          "section": "3111(a)(6)",
+          "annex_a_fields": [
+            "components[].rights_basis.basis"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "(a)(7)",
+          "section": "3111(a)(7)",
+          "annex_a_fields": [
+            "de_identification",
+            "health_data",
+            "financial_data"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "(a)(8)",
+          "section": "3111(a)(8)",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "(a)(9)",
+          "section": "3111(a)(9)",
+          "annex_a_fields": [
+            "de_identification.method"
+          ],
+          "class": "stricter"
+        },
+        {
+          "outside_field": "(a)(10)",
+          "section": "3111(a)(10)",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "(a)(11)",
+          "section": "3111(a)(11)",
+          "annex_a_fields": [],
+          "class": "not carried"
+        },
+        {
+          "outside_field": "(a)(12)",
+          "section": "3111(a)(12)",
+          "annex_a_fields": [
+            "synthetic_data.present"
+          ],
+          "class": "stricter"
+        }
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "key": "nist-ai-300-1-ipd",
+      "publisher": "National Institute of Standards and Technology",
+      "title": "NIST AI 300-1, initial public draft",
+      "seen": "2026-11-24, file NIST.AI.300-1.ipd in NIST's publications library",
+      "status": "named only; this edition does not map it"
+    }
+  ],
+  "annex_a_fields_with_no_outside_counterpart": [
+    "schema_version",
+    "declaration_id",
+    "declared_at",
+    "expires_at",
+    "delivery.timestamp_token_hash",
+    "de_identification.attacker_assumed",
+    "de_identification.measured_on",
+    "de_identification.residual",
+    "de_identification.tier",
+    "de_identification.measurement_record_hash",
+    "attestation",
+    "evidence_package",
+    "evaluation_use",
+    "deletion_propagation",
+    "relationship_disclosure",
+    "human_data",
+    "sensor_records",
+    "rl_environment",
+    "signature"
+  ],
+  "annex_a_fields_note": "Among them; the list is not complete.",
+  "license": "MIT; the license covers the author's own mapping and no name, heading or text of an outside specification",
+  "license_forms_reading": "The rows below place each warranty, parameter and clause of a license form beside the requirement of this standard that asks for evidence on the same subject. They are the author's reading on the date opened. No publisher named here reviewed or endorsed this mapping. A row says where evidence would sit; it says nothing about what a clause means in law, and nothing about any party that uses the form. Clause numbers, headings and tag names identify the clauses; each clause is described in the author's own words, and no passage of a form is reproduced. In each row, \"questions\" holds questions 1 to 13 and 25, which are asked of every delivery, and \"questions_by_delivery_form\" holds questions 15 to 24, which are asked where the delivery has that form: synthetic data (15 to 17), data made to order by a contracted workforce (18), sensor records (19 and 20) and RL environments (21 to 24). Question 14 covers the accountable person, the date and the signature across the whole declaration. For each form, \"no_clause_found\" lists every requirement that no warranty or parameter row of that form carries, under the requirement's title in the standard, with all the questions that carry it.",
+  "license_forms": [
+    {
+      "key": "pdla-2.0",
+      "publisher": "Brickroad",
+      "title": "Brickroad Programmable Data License Agreement",
+      "stage": "Version 2.0",
+      "pages": 17,
+      "opened": "2026-12-03",
+      "file_sha256": "373e9fe2d84c088d06e7ed11080b10135d09783adaf56a746bb5e7099967fff4",
+      "clauses": {
+        "specifications": "1.22",
+        "conformity_warranty": "9.2(ii)",
+        "additional_parameters": "3.1(y)",
+        "licensor_audit": "3.1(s)",
+        "error_threshold": "3.1(v)",
+        "merger": "12.4"
+      },
+      "roles": {
+        "specification_term": "1.22",
+        "conformity_warranty": "9.2(ii)",
+        "added_terms_slot": "3.1(y), set in Exhibit A; the clause states that additional parameters control where they conflict with the other License Parameters",
+        "merger_clause": "12.4",
+        "audit_clause": "3.1(s): the licensor's right over the licensee, off unless tagged"
+      },
+      "warranties": [
+        {
+          "clause": "9.2(i)",
+          "label": "rights, consents and lawful basis",
+          "requirements": [
+            "R2"
+          ],
+          "annex_a_fields": [
+            "components[].rights_basis",
+            "synthetic_data",
+            "human_data",
+            "sensor_records",
+            "rl_environment"
+          ],
+          "questions": [
+            "3",
+            "4",
+            "25"
+          ],
+          "questions_by_delivery_form": [
+            "16",
+            "18",
+            "20",
+            "22"
+          ]
+        },
+        {
+          "clause": "9.2(ii)",
+          "label": "conformity to the Specifications",
+          "requirements": [
+            "R1",
+            "R5"
+          ],
+          "annex_a_fields": [
+            "delivery.manifest_hash",
+            "evidence_package",
+            "signature",
+            "sensor_records",
+            "rl_environment"
+          ],
+          "questions": [
+            "2",
+            "7",
+            "25"
+          ],
+          "questions_by_delivery_form": [
+            "19",
+            "21"
+          ]
+        },
+        {
+          "clause": "9.2(iii)",
+          "label": "no malicious code",
+          "requirements": [],
+          "annex_a_fields": [],
+          "questions": []
+        },
+        {
+          "clause": "9.2(iv)",
+          "label": "lawful creation, gathering and provision",
+          "requirements": [
+            "R1",
+            "R2"
+          ],
+          "annex_a_fields": [
+            "components[].collection_authority",
+            "components[].rights_basis",
+            "synthetic_data",
+            "human_data",
+            "sensor_records",
+            "rl_environment"
+          ],
+          "questions": [
+            "1",
+            "3",
+            "25"
+          ],
+          "questions_by_delivery_form": [
+            "15",
+            "16",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22"
+          ]
+        },
+        {
+          "clause": "9.2(v)",
+          "label": "no misrepresentation in acquiring the data",
+          "requirements": [
+            "R1"
+          ],
+          "annex_a_fields": [
+            "components[].source",
+            "components[].custodians",
+            "components[].collection_authority"
+          ],
+          "questions": [
+            "1"
+          ]
+        },
+        {
+          "clause": "9.2(vi)",
+          "label": "no health, financial-institution or otherwise restricted information",
+          "requirements": [
+            "R3",
+            "R6",
+            "R11"
+          ],
+          "annex_a_fields": [
+            "de_identification",
+            "health_data",
+            "financial_data",
+            "synthetic_data",
+            "sensor_records",
+            "rl_environment"
+          ],
+          "questions": [
+            "5",
+            "8",
+            "13",
+            "25"
+          ],
+          "questions_by_delivery_form": [
+            "17",
+            "20",
+            "22"
+          ]
+        },
+        {
+          "clause": "9.2(vii)",
+          "label": "information the licensee needs for its own compliance",
+          "requirements": [
+            "R5"
+          ],
+          "annex_a_fields": [
+            "evidence_package"
+          ],
+          "questions": [
+            "7"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "clause": "3.1(d), 12.1",
+          "label": "license term; existing uses continue after termination",
+          "requirements": [
+            "R7"
+          ],
+          "annex_a_fields": [
+            "term"
+          ],
+          "questions": [
+            "9"
+          ]
+        },
+        {
+          "clause": "3.1(q)",
+          "label": "AI training",
+          "requirements": [
+            "R2"
+          ],
+          "annex_a_fields": [
+            "components[].rights_basis.terms_traveling",
+            "synthetic_data",
+            "human_data",
+            "sensor_records",
+            "rl_environment"
+          ],
+          "questions": [
+            "3",
+            "25"
+          ],
+          "questions_by_delivery_form": [
+            "16",
+            "18",
+            "20",
+            "22"
+          ]
+        },
+        {
+          "clause": "3.1(r)",
+          "label": "synthetic dataset: a category set by the share made by synthetic means",
+          "requirements": [
+            "R1"
+          ],
+          "annex_a_fields": [
+            "synthetic_data"
+          ],
+          "questions": [],
+          "questions_by_delivery_form": [
+            "15"
+          ],
+          "note": "the parameter places the dataset in a category by the share of it made by synthetic means, which is the last part of question 15"
+        },
+        {
+          "clause": "3.1(v)",
+          "label": "error threshold, 10 percent unless tagged",
+          "requirements": [],
+          "annex_a_fields": [],
+          "questions": [],
+          "note": "this standard sets no requirement on error rates"
+        },
+        {
+          "clause": "3.1(s)",
+          "label": "audit right of the licensor",
+          "requirements": [],
+          "annex_a_fields": [],
+          "questions": []
+        }
+      ],
+      "no_clause_found": [
+        {
+          "requirement": "R4",
+          "subject": "Independence of any attestation offered",
+          "requirements": [
+            "R4"
+          ],
+          "questions": [
+            "6"
+          ]
+        },
+        {
+          "requirement": "R8",
+          "subject": "Evaluation data and contamination",
+          "requirements": [
+            "R8"
+          ],
+          "questions": [
+            "10"
+          ],
+          "questions_by_delivery_form": [
+            "17",
+            "23"
+          ]
+        },
+        {
+          "requirement": "R9",
+          "subject": "Deletion and downstream propagation",
+          "requirements": [
+            "R9"
+          ],
+          "questions": [
+            "11",
+            "25"
+          ]
+        },
+        {
+          "requirement": "R10",
+          "subject": "Disclosure of relationships",
+          "requirements": [
+            "R10"
+          ],
+          "questions": [
+            "6",
+            "12"
+          ],
+          "questions_by_delivery_form": [
+            "18"
+          ]
+        },
+        {
+          "requirement": "R12",
+          "subject": "Hosted environments",
+          "requirements": [
+            "R12"
+          ],
+          "questions": [],
+          "questions_by_delivery_form": [
+            "24"
+          ]
+        }
+      ],
+      "no_clause_found_rule": "every requirement that no warranty or parameter row of this form carries; a search of the form's text on the date opened found no clause on the requirement's subject; the questions are all the questions that carry the requirement"
+    },
+    {
+      "key": "fisd-trial-2021",
+      "publisher": "FISD Alternative Data Council",
+      "title": "Trial Data License and Mutual Non-Disclosure Agreement",
+      "stage": "listed by the council as Trial Agreement with MNDA, June 2021",
+      "opened": "2026-12-03",
+      "file_sha256": "03ffc9e7ab92fa986f0096064d5b1225d8eaa7285488b6ac29c945c7a13673a0",
+      "parties": "Customer and Vendor",
+      "numbering": "the clauses are numbered by the word processor; they are cited here by heading",
+      "roles": {
+        "specification_term": "Definitions, Data: the data described in the Order Form at Appendix I; Order Form, Data Description; Exhibit A of Appendix I, Data Schema",
+        "conformity_warranty": "none found",
+        "added_terms_slot": "the Order Form at Appendix I; the text states that the Agreement controls over the Order Form unless the Order Form expressly states that it modifies the Agreement",
+        "merger_clause": "Entire Agreement: the Agreement with its Appendices",
+        "audit_clause": "none found; under Representations and Warranties the Vendor gives notice of a planned change of sources or methods and cooperates with the Customer's requests to confirm it"
+      },
+      "warranties": [
+        {
+          "clause": "Representations and Warranties, Vendor: rights and permissions",
+          "label": "legal rights and permissions",
+          "requirements": [
+            "R2"
+          ],
+          "annex_a_fields": [
+            "components[].rights_basis"
+          ],
+          "questions": [
+            "3"
+          ]
+        },
+        {
+          "clause": "Representations and Warranties, Vendor: lawful creation, gathering and provision",
+          "label": "compliance with law, privacy law named",
+          "requirements": [
+            "R1",
+            "R2"
+          ],
+          "annex_a_fields": [
+            "components[].collection_authority",
+            "components[].rights_basis",
+            "components[].rights_basis.exclusion_mechanism"
+          ],
+          "questions": [
+            "1",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "clause": "Representations and Warranties, Vendor: restricted information",
+          "label": "commercially reasonable steps against material nonpublic and personally identifiable information",
+          "requirements": [
+            "R3",
+            "R6",
+            "R11"
+          ],
+          "annex_a_fields": [
+            "de_identification",
+            "health_data",
+            "financial_data"
+          ],
+          "questions": [
+            "5",
+            "8",
+            "13"
+          ]
+        },
+        {
+          "clause": "Representations and Warranties, Vendor: third-party providers",
+          "label": "reasonable inquiry into third-party provider practices",
+          "requirements": [
+            "R1"
+          ],
+          "annex_a_fields": [
+            "components[].source",
+            "components[].custodians"
+          ],
+          "questions": [
+            "1"
+          ]
+        },
+        {
+          "clause": "Representations and Warranties, Vendor: change notice",
+          "label": "notice of a planned change of sources or methods",
+          "requirements": [
+            "R7"
+          ],
+          "annex_a_fields": [
+            "term"
+          ],
+          "questions": [
+            "9"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "clause": "Agreement Duration; Order Form, Evaluation Period",
+          "label": "duration of the agreement and of the evaluation",
+          "requirements": [
+            "R7"
+          ],
+          "annex_a_fields": [
+            "term"
+          ],
+          "questions": [
+            "9"
+          ]
+        }
+      ],
+      "no_clause_found": [
+        {
+          "requirement": "R4",
+          "subject": "Independence of any attestation offered",
+          "requirements": [
+            "R4"
+          ],
+          "questions": [
+            "6"
+          ]
+        },
+        {
+          "requirement": "R5",
+          "subject": "The evidence package",
+          "requirements": [
+            "R5"
+          ],
+          "questions": [
+            "7"
+          ],
+          "questions_by_delivery_form": [
+            "21"
+          ]
+        },
+        {
+          "requirement": "R8",
+          "subject": "Evaluation data and contamination",
+          "requirements": [
+            "R8"
+          ],
+          "questions": [
+            "10"
+          ],
+          "questions_by_delivery_form": [
+            "17",
+            "23"
+          ]
+        },
+        {
+          "requirement": "R9",
+          "subject": "Deletion and downstream propagation",
+          "requirements": [
+            "R9"
+          ],
+          "questions": [
+            "11",
+            "25"
+          ]
+        },
+        {
+          "requirement": "R10",
+          "subject": "Disclosure of relationships",
+          "requirements": [
+            "R10"
+          ],
+          "questions": [
+            "6",
+            "12"
+          ],
+          "questions_by_delivery_form": [
+            "18"
+          ]
+        },
+        {
+          "requirement": "R12",
+          "subject": "Hosted environments",
+          "requirements": [
+            "R12"
+          ],
+          "questions": [],
+          "questions_by_delivery_form": [
+            "24"
+          ]
+        }
+      ],
+      "evaluation_note": "in the form, Evaluation means the Customer's trial of the Data; R8 concerns data intended for the evaluation of models",
+      "no_clause_found_rule": "every requirement that no warranty or parameter row of this form carries; a search of the form's text on the date opened found no clause on the requirement's subject; the questions are all the questions that carry the requirement"
+    }
+  ],
+  "license_form_roles": {
+    "specification_term": "defines the written description of the dataset",
+    "conformity_warranty": "the licensor warrants that the dataset conforms to that description",
+    "added_terms_slot": "an exhibit, schedule, order form or parameter where the parties add terms",
+    "merger_clause": "states that the signed paper is the entire agreement and supersedes prior understandings",
+    "audit_clause": "states who may inspect whose records"
+  }
+}

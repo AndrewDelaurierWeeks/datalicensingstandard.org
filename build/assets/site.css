@@ -353,3 +353,9 @@ main.rpage .gd .guidance dd.examples .tier[data-score=""]::after{content:"EXCLUD
 main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a)::before{content:"none";content:"none" / "";font:500 18px/1.2 var(--serif);color:var(--black);order:0}
 main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a)::after{order:1}
 main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;font:400 10.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+/* The binding profile (/binding-profile/v1.0/): its text and command blocks wrap, so the Specifications Pin and each command read in full at any width; the copied text is unchanged. */
+.sealed.bp pre,.bpseal pre{white-space:pre-wrap}
+.bpseal pre code{overflow-wrap:anywhere}
+.bpseal{margin-top:44px}
+/* Four files that share one description (the example declarations): on a phone their cards join into one. */
+@media (max-width:640px){.tbl tr.grp{margin:0;border-top:0;border-bottom:0}.tbl tr.grp.first{margin-top:10px;border-top:1px solid var(--rule)}.tbl tr.grp.last{margin-bottom:10px;border-bottom:1px solid var(--rule)}}
