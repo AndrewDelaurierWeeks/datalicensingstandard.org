@@ -129,6 +129,8 @@ col{width:auto!important}
 .toc em{font:500 13px/1.6 var(--mono);font-style:normal;color:var(--green);letter-spacing:.06em}
 .note{font-size:14.5px;color:var(--muted)}
 .files td:first-child{white-space:nowrap}
+/* On a phone, a file name in the binding profile's seal table wraps inside its card. */
+@media (max-width:640px){.bpseal .files td:first-child{white-space:normal}}
 
 /* home: the plate */
 .plate{border:1px solid var(--ink);border-bottom:0;padding:clamp(28px,5vw,64px) clamp(18px,5vw,72px) 56px}
