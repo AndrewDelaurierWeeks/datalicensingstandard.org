@@ -59,6 +59,13 @@ License: Text under Creative Commons Attribution 4.0 International, excluding ma
 - [An example declaration](https://datalicensingstandard.org/schema/0.3.0/example-declaration.json)
 - [The crosswalk](https://datalicensingstandard.org/schema/0.3.0/crosswalk-0.3.0.json): Annex A's crosswalk, machine-readable
 
+## The binding profile
+
+- [TDLS-AI Binding Profile v1.0](https://datalicensingstandard.org/binding-profile/v1.0/): A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1. This profile gives one way to reference the vendor's signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects. Venue commit 592e0d4d7c8a84dedb1303b4f5f8708e5512b65d.
+- [TDLS-AI-Binding-Profile-v1.0.md](https://datalicensingstandard.org/TDLS-AI-Binding-Profile-v1.0.md): The binding profile. SHA-256 dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0. Venue commit 592e0d4d7c8a84dedb1303b4f5f8708e5512b65d.
+- [validate.py](https://datalicensingstandard.org/schema/0.3.0/validate.py): The validator, version 0.3.1: the validation and conversion commands as published with v0.1, and two added commands, `bridge-croissant` and `read-license`. Venue commit 592e0d4d7c8a84dedb1303b4f5f8708e5512b65d.
+- [crosswalk-0.3.1.json](https://datalicensingstandard.org/schema/0.3.0/crosswalk-0.3.1.json): Crosswalk 0.3.0 with the license-form rows of the profile. Venue commit 592e0d4d7c8a84dedb1303b4f5f8708e5512b65d.
+
 ## Optional
 
 - [Verify the seal](https://datalicensingstandard.org/verify/): the SHA-256 values and the RFC 3161 tokens

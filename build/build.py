@@ -1040,6 +1040,12 @@ Sitemap: {SITE}/sitemap.xml
              f"- [The vendor declaration schema 0.3.0]({SCHEMA_ID}): JSON Schema 2020-12, its $id",
              f"- [An example declaration]({SITE}/{SCHEMA_DIR}/example-declaration.json)",
              f"- [The crosswalk]({SITE}/{SCHEMA_DIR}/crosswalk-0.3.0.json): Annex A's crosswalk, machine-readable", "",
+             # L (lettered 2026-12-04): the binding profile's entries, in the venue's words; they name the venue commit that holds them
+             f"## {from_readme('The binding profile')}", "",
+             f"- [{bp_title}]({bp_url}): {bp_companion} {bp_lead} Venue commit {PROFILE_COMMIT}.",
+             f"- [{BP}.md]({SITE}/{BP}.md): {bp_what[BP + '.md']}. SHA-256 {sha(bp_bytes)}. Venue commit {PROFILE_COMMIT}.",
+             f"- [validate.py]({SITE}/{SCHEMA_DIR}/validate.py): {bp_what['schema/validate.py']}. Venue commit {PROFILE_COMMIT}.",
+             f"- [crosswalk-0.3.1.json]({SITE}/{SCHEMA_DIR}/crosswalk-0.3.1.json): {bp_what['schema/crosswalk-0.3.1.json']}. Venue commit {PROFILE_COMMIT}.", "",
              "## Optional", "",
              f"- [Verify the seal]({SITE}/verify/): the SHA-256 values and the RFC 3161 tokens",
              f"- [The venue]({VENUE}): the same sealed files, commit {VENUE_COMMIT}", ""]
