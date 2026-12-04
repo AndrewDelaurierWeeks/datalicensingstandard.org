@@ -803,6 +803,14 @@ def main():
     bp_frag = re.sub(r'(<col)\s+style="[^"]*"', r"\1", bp_frag)
     bp_frag = dress_tables(bp_frag, "binding-profile")
     bp_frag = link_refs(bp_frag, "binding-profile")
+    # H (lettered 2026-12-04): in the tables of section 5, each question number links to its row of Part 4
+    def q_cell(m):
+        if "<" in m.group(2) or not bp_frag.index('<h2 id="mappings">') < m.start() < bp_frag.index('<h2 id="machine-readable-form">'): die("a Questions cell outside section 5, or one that carries markup")
+        nums = re.findall(r"\d+", m.group(2))
+        if any(not 1 <= int(x) <= 25 for x in nums): die(f"a Questions cell names a number Part 4 lacks: {m.group(2)}")
+        return m.group(1) + re.sub(r"\d+", lambda q: f'<a href="/{V}/part-4/#q{q.group(0)}">{q.group(0)}</a>', m.group(2)) + m.group(3)
+    bp_frag, n_qcells = re.subn(r'(<td[^>]*data-label="Questions"[^>]*>)(.*?)(</td>)', q_cell, bp_frag, flags=re.S)
+    if not n_qcells: die("the profile's tables have no Questions column")
     bp_lead = "This profile gives one way to reference the vendor's signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects."
     if bp_lead not in bp_md: die("the binding profile no longer carries its lead sentence")
     # D (lettered 2026-12-04): the Pin's block carries a class, so the stylesheet can select it whole on one click
