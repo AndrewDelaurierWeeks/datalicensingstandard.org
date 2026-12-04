@@ -59,6 +59,8 @@ p,ul,ol,dl{margin:0 0 14px}
 ul,ol{padding-left:1.4em}
 li{margin:4px 0}
 strong{font-weight:600}
+/* On paper the schema page's sentence on requesting a time-stamp token stays with its commands. */
+@media print{#time-stamp-token{break-after:avoid}}
 code{font:400 .86em/1.4 var(--mono);overflow-wrap:anywhere}
 pre{font:400 13.5px/1.55 var(--mono);background:var(--code);padding:14px 16px;overflow-x:auto;margin:0 0 16px}
 pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}

@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.d674d167f2.css" integrity="sha384-Ya5DSILQI+CESwiDItN4iqAS8EhuV9pP45Jt/nqmmo2PwssQeQdyRK4LbQWEcVKH">
+<link rel="stylesheet" href="/assets/site.05dc7d90a6.css" integrity="sha384-5BCQYA65BnTmmrDOPyqVYru3rOoDxa1O2fxwWTh86tvc9ClQT/wYLXex0sEhE5dD">
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
@@ -62,6 +62,10 @@
 <p>After the install commands above:</p>
 <pre><code>.venv/bin/python validate.py read-license example-license-reading.json --declaration example-declaration.json</code></pre>
 <p>It prints which blocks of the declaration are populated for each warranty in the buyer's file, each answer it marks with <code>[pin]</code>, and, where it marks none, the Specifications Pin with the declaration's SHA-256 filled in. Scoring is the buyer's. A buyer writes its own input file from the rows of <code>license_forms</code> in <code>schema/crosswalk-0.3.1.json</code>. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or the form check cannot run.</p>
+<p id="time-stamp-token">To request an RFC 3161 time-stamp token over a declaration, put the address of a time-stamp authority in place of URL:</p>
+<pre><code>openssl ts -query -data declaration.json -sha256 -cert -out declaration.tsq
+curl -sS -H &quot;Content-Type: application/timestamp-query&quot; --data-binary @declaration.tsq URL -o declaration.tsr</code></pre>
+<p>Name the token file with <code>--tsr declaration.tsr</code>. The command then says whether the content type of a time-stamp token and the declaration's SHA-256 digest are present in the file; <code>openssl ts -verify</code> checks the token's structure and signature.</p>
 <p id="bridge-croissant">To turn a dataset description in the form of the MLCommons Croissant Format Specification, Version 1.1, into a partial declaration:</p>
 <pre><code>.venv/bin/python validate.py bridge-croissant example-croissant.json</code></pre>
 <p>It prints the partial declaration on standard output and, on standard error, each unwritten Annex A block, marked missing or partial. The result is partial and unsigned.</p>

@@ -735,6 +735,11 @@ def main():
     rows = "".join(srow(n, d) for n, d in sfiles)
     read_license = from_readme(".venv/bin/python validate.py read-license example-license-reading.json --declaration example-declaration.json")
     rl_says = from_readme("It prints which blocks of the declaration are populated for each warranty in the buyer's file, each answer it marks with `[pin]`, and, where it marks none, the Specifications Pin with the declaration's SHA-256 filled in. Scoring is the buyer's. A buyer writes its own input file from the rows of `license_forms` in `schema/crosswalk-0.3.1.json`. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or the form check cannot run.")
+    # K (lettered 2026-12-04): the README's paragraph on requesting a time-stamp token over a declaration, its two commands and the two sentences after them
+    tsq_lead = from_readme("To request an RFC 3161 time-stamp token over a declaration, put the address of a time-stamp authority in place of URL:")
+    tsq_cmds = from_readme("openssl ts -query -data declaration.json -sha256 -cert -out declaration.tsq\n"
+                           'curl -sS -H "Content-Type: application/timestamp-query" --data-binary @declaration.tsq URL -o declaration.tsr')
+    tsq_says = from_readme("Name the token file with `--tsr declaration.tsr`. The command then says whether the content type of a time-stamp token and the declaration's SHA-256 digest are present in the file; `openssl ts -verify` checks the token's structure and signature.")
     croissant_lead = from_readme("To turn a dataset description in the form of the MLCommons Croissant Format Specification, Version 1.1, into a partial declaration:")
     bridge = from_readme(".venv/bin/python validate.py bridge-croissant example-croissant.json")
     bc_says = from_readme("It prints the partial declaration on standard output and, on standard error, each unwritten Annex A block, marked missing or partial. The result is partial and unsigned.")
@@ -755,6 +760,9 @@ def main():
 <p>After the install commands above:</p>
 <pre><code>{e(read_license)}</code></pre>
 <p>{inline_md(rl_says)}</p>
+<p id="time-stamp-token">{e(tsq_lead)}</p>
+<pre><code>{e(tsq_cmds)}</code></pre>
+<p>{inline_md(tsq_says)}</p>
 <p id="bridge-croissant">{e(croissant_lead)}</p>
 <pre><code>{e(bridge)}</code></pre>
 <p>{e(bc_says)}</p>"""
