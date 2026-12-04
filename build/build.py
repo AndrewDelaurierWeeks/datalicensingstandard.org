@@ -810,6 +810,15 @@ def main():
     bp_files = [f"{BP}.md", f"{BP}.sha256", f"{BP}.sha256.tsr"] + [f"schema/{n}" for n in BP_SCHEMA]
     bp_href = lambda n: f"/{SCHEMA_DIR}/{n.removeprefix('schema/')}" if n.startswith("schema/") else f"/{n}"
     bp_decl4 = [f"schema/{n}" for n in BP_SCHEMA if n.startswith("example-declaration-")]
+    # C (lettered 2026-12-04): one row of in-page links above the sealed block, each link the words of a heading on the page
+    def bp_heading(hid, want):
+        m = re.search(rf'<h[23] id="{hid}">(.*?)</h[23]>', bp_frag, re.S)
+        if not m or html.unescape(m.group(1)) != want: die(f"the profile has no heading {want!r} at #{hid}")
+        return f'<a href="#{hid}">{m.group(1)}</a>'
+    bp_links = "".join(bp_heading(i, w) for i, w in [
+        ("the-specifications-pin", "4. The Specifications Pin"), ("tagged-license", "5.1 Tagged license"),
+        ("fisd-alternative-data-council-form", "5.2 FISD Alternative Data Council form"),
+        ("custom-enterprise-agreements", "5.3 Custom enterprise agreements"), ("machine-readable-form", "6. Machine-readable form")])
     def bp_row(n):
         hx = BP_SUMS.get(n) or sha((out / n).read_bytes())
         if n in bp_decl4 and n != bp_decl4[0]: cell = ""
@@ -826,6 +835,7 @@ def main():
     ts_says = from_readme("It prints `Verification: OK`, after a line on standard error that names OpenSSL's configuration file.")
     if "A companion to The Data Licensing Standard for AI (TDLS-AI) v0.1." != bp_companion: die("the profile's companion line changed")
     bp_body = f"""<p class="kicker">{kick("A companion to " + fm["short_name"] + " " + V)}</p>
+<nav class="bplinks" aria-label="Sections">{bp_links}<a href="#seal">{e(seal_h)}</a></nav>
 <div class="sealed bp" data-document="{BP}" data-source-sha256="{sha(bp_bytes)}">
 {bp_frag}</div>
 <section class="bpseal" id="seal">

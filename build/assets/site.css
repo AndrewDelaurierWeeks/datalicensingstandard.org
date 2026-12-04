@@ -357,5 +357,9 @@ main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;fo
 .sealed.bp pre,.bpseal pre{white-space:pre-wrap}
 .bpseal pre code{overflow-wrap:anywhere}
 .bpseal{margin-top:44px}
+/* The binding profile: the row of in-page links above the sealed text; each link is a heading of the page. */
+.bplinks{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0 0 22px;font:500 14px/1.5 var(--sans)}
+.bplinks a{color:var(--green)}
+@media (max-width:640px){.bplinks{row-gap:7px}}
 /* Four files that share one description (the example declarations): on a phone their cards join into one. */
 @media (max-width:640px){.tbl tr.grp{margin:0;border-top:0;border-bottom:0}.tbl tr.grp.first{margin-top:10px;border-top:1px solid var(--rule)}.tbl tr.grp.last{margin-bottom:10px;border-bottom:1px solid var(--rule)}}
