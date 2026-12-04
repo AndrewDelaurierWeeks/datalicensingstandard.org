@@ -365,7 +365,7 @@ def jsonld(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
 
 def page(*, title, desc, path, body, current=None, wide=False, req=False, home=False, fm, ld=None, md=None, md_title="This section as sealed",
-         venue_commit=VENUE_COMMIT, verify_href="/verify/", license_html=None, license_rel=True, source_alt=True, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
+         venue_commit=VENUE_COMMIT, verify_href="/verify/", license_html=None, license_rel=True, source_alt=True, about=True, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
     nav = "".join(f'<a href="{u}"{" class=\"pdf\"" if t == "PDF" else ""}{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     canon = f"{SITE}{path}"
     cls = ' class="home"' if home else (' class="wide"' if wide else (' class="rpage"' if req else ""))
@@ -412,8 +412,7 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 {body}
 </main>
 <footer class="site"><div class="in">
-<p>{e(fm["capacity"])} {ONE_AUTHOR_HTML}</p>
-<p>{license_html or f'{e(fm["license"])} Full terms: <a href="/{V}/part-7/">Part 7</a>.'}</p>
+{f'<p>{e(fm["capacity"])} {ONE_AUTHOR_HTML}</p>{chr(10)}' if about else ""}<p>{license_html or f'{e(fm["license"])} Full terms: <a href="/{V}/part-7/">Part 7</a>.'}</p>
 <p>The sealed files are the authority for this text: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}">{VENUE.replace("https://", "")}</a>, commit <span class="hash">{venue_commit[:7]}</span>.</p>
 <p><a href="/colophon/"{' aria-current="page"' if path == "/colophon/" else ""}>Colophon</a> · <a href="/{V}/part-0/#conflict-disclosure">Conflict disclosure</a></p>
 </div></footer>
@@ -877,6 +876,7 @@ def main():
         title=bp_title, desc=bp_desc, path=BP_PATH, body=bp_body, wide=True, fm=fm, md=f"/{BP}.md", md_title="The profile as sealed",
         venue_commit=PROFILE_COMMIT, verify_href="#seal", license_html=e(from_bp(bp_md, "Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.")),
         license_rel=False, source_alt=False,
+        about=False,      # G (lettered 2026-12-04): the footer's paragraph on the standard is left off this page; the profile's header carries its own capacity line
         ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=bp_date) + [bp_node, ld_standard(fm), ld_person(fm)]))
 
     # F (lettered 2026-12-04): /binding-profile/ sends the reader on to the versioned address without script: a refresh in the
