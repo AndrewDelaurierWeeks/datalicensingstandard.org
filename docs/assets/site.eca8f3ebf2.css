@@ -358,6 +358,9 @@ main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;fo
 /* The Specifications Pin selects whole on one click or one long press; no script. */
 .sealed.bp pre.pin{-webkit-user-select:all;user-select:all}
 .bpseal pre code{overflow-wrap:anywhere}
+/* The profile's eleven download commands select whole on one click or one long press, so one paste fetches every file; a command that wraps hangs under its first line. */
+.bpseal pre.all{-webkit-user-select:all;user-select:all}
+.bpseal pre.all span{display:block;padding-left:2ch;text-indent:-2ch}
 .bpseal{margin-top:44px}
 /* The binding profile: the row of in-page links above the sealed text; each link is a heading of the page. */
 .bplinks{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0 0 22px;font:500 14px/1.5 var(--sans)}

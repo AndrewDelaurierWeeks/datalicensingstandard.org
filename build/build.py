@@ -840,8 +840,11 @@ def main():
         else: cell = f'<td data-label="What it is"{f" rowspan={chr(34)}{len(bp_decl4)}{chr(34)}" if n == bp_decl4[0] else ""}>{inline_md(bp_what[n])}</td>'
         grp = "" if n not in bp_decl4 else f' class="grp{" first" if n == bp_decl4[0] else " last" if n == bp_decl4[-1] else ""}"'
         return f'<tr{grp}><td data-label="File"><a href="{bp_href(n)}">{n}</a></td>{cell}<td data-label="SHA-256 of the file served here" class="hash">{hx}</td></tr>'
-    bp_dl = "".join(f"<pre><code>curl -O {SITE}/{n}</code></pre>" if not n.startswith("schema/") else
-                    f"<pre><code>curl --create-dirs -o {n} {SITE}{bp_href(n)}</code></pre>" for n in bp_files)
+    # I (lettered 2026-12-04): the eleven download commands as one block of eleven lines that selects whole, so one paste fetches
+    # every file; each line is its own span, so a command that wraps on screen hangs under its first line
+    bp_dl = '<pre class="all"><code>' + "".join(f"<span>curl -O {SITE}/{n}\n</span>" if not n.startswith("schema/") else
+                                                f"<span>curl --create-dirs -o {n} {SITE}{bp_href(n)}\n</span>" for n in bp_files) + "</code></pre>"
+    if bp_dl.count("\n") != 11 or bp_dl.count("<span>curl ") != 11: die("the download block is not eleven lines")
     seal_h = from_readme("Verify the profile's seal")
     chk_lead, chk_cmd, chk_says = (from_readme("Check the files against the list:"), from_readme(f"sha256sum -c {BP}.sha256"),
                                    from_readme("It prints one line ending in `OK` for each file."))
