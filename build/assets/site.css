@@ -355,6 +355,8 @@ main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a)::after{order:1}
 main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;font:400 10.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 /* The binding profile (/binding-profile/v1.0/): its text and command blocks wrap, so the Specifications Pin and each command read in full at any width; the copied text is unchanged. */
 .sealed.bp pre,.bpseal pre{white-space:pre-wrap}
+/* The Specifications Pin selects whole on one click or one long press; no script. */
+.sealed.bp pre.pin{-webkit-user-select:all;user-select:all}
 .bpseal pre code{overflow-wrap:anywhere}
 .bpseal{margin-top:44px}
 /* The binding profile: the row of in-page links above the sealed text; each link is a heading of the page. */

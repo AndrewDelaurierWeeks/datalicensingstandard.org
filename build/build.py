@@ -806,6 +806,9 @@ def main():
     bp_frag = link_refs(bp_frag, "binding-profile")
     bp_lead = "This profile gives one way to reference the vendor's signed declaration inside the signed paper, by hash, in the specification term or added-terms slot that counsel selects."
     if bp_lead not in bp_md: die("the binding profile no longer carries its lead sentence")
+    # D (lettered 2026-12-04): the Pin's block carries a class, so the stylesheet can select it whole on one click
+    bp_frag, n_pin = re.subn(r'(<h2 id="the-specifications-pin">[^<]*</h2>\s*<pre class="text)(">)', r"\1 pin\2", bp_frag)
+    if n_pin != 1: die("the profile's section 4 does not open with the Pin's block")
     bp_desc = f"{bp_title}, {bp_date}. {bp_companion} {bp_lead}"
     bp_files = [f"{BP}.md", f"{BP}.sha256", f"{BP}.sha256.tsr"] + [f"schema/{n}" for n in BP_SCHEMA]
     bp_href = lambda n: f"/{SCHEMA_DIR}/{n.removeprefix('schema/')}" if n.startswith("schema/") else f"/{n}"
