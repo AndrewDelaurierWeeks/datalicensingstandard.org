@@ -791,6 +791,12 @@ def main():
 <p id="bridge-croissant">{e(croissant_lead)}</p>
 <pre><code>{e(bridge)}</code></pre>
 <p>{e(bc_says)}</p>"""
+    # R (lettered 2026-12-05): each line of a command block of the schema page is its own span, so print can hang each command
+    def cmd_lines(m):
+        lines = m.group(1).split("\n")
+        return '<pre class="cmd"><code>' + "".join(f'<span class="ln">{l}{chr(10) if i < len(lines) - 1 else ""}</span>' for i, l in enumerate(lines)) + "</code></pre>"
+    schema_pg, n_cmd = re.subn(r"<pre><code>(.*?)</code></pre>", cmd_lines, schema_pg, flags=re.S)
+    if n_cmd != 6 or schema_pg.count('<span class="ln">') != 7: die("the schema page no longer has six command blocks holding seven commands")
     (out / "schema").mkdir(exist_ok=True)
     sdesc = "The machine-readable vendor declaration of The Data Licensing Standard for AI, version 0.1: schema 0.3.0, example, validator and crosswalk."
     for p in ("schema", SCHEMA_DIR):

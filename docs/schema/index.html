@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.9b5faea8ae.css" integrity="sha384-gcGO1VGYSxVkmwShl3if9yTpNedk1pG5IkSGcNlXjXKjNd8APXs53bBcqxKxJKxt">
+<link rel="stylesheet" href="/assets/site.a43adf1fba.css" integrity="sha384-6kCdVytguGZ9kZnW4cl55Z2ooxgrxB9XPn6XewtTml7eLflkjuCmnuSSwMoDnO8+">
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
@@ -54,20 +54,20 @@
 <p>The validator published with v0.1 remains at the venue, <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard/blob/de671fb7d37a0aff6b5c247635004bf6b41facec/schema/validate.py">commit de671fb</a>.</p>
 <p>The <span class="nb">SHA-256</span> values of <code>validate.py</code> 0.3.1, <code><span class="nb">crosswalk-0.3.1.json</span></code> and the six example files published with <a href="/binding-profile/v1.0/">the binding profile</a> are the values in its list, <a href="/binding-profile/v1.0/#seal"><span class="nb">time-stamped</span> under RFC 3161</a>.</p>
 <p>The text that defines the fields is <a href="/v0.1/annex-a/">Annex A</a>. To validate a declaration, from a folder holding these files:</p>
-<pre><code>python3 <span class="nb">-m</span> venv .venv</code></pre>
-<pre><code><span class="nb">.venv/bin/pip</span> install jsonschema <span class="nb">rfc3339-validator</span></code></pre>
-<pre><code><span class="nb">.venv/bin/python</span> validate.py <span class="nb">tdls-ai-vendor-declaration.schema.json</span> <span class="nb">example-declaration.json</span></code></pre>
+<pre class="cmd"><code><span class="ln">python3 <span class="nb">-m</span> venv .venv</span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/pip</span> install jsonschema <span class="nb">rfc3339-validator</span></span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">tdls-ai-vendor-declaration.schema.json</span> <span class="nb">example-declaration.json</span></span></code></pre>
 <p>The last command prints <code>valid: <span class="nb">example-declaration.json</span> conforms to <span class="nb">TDLS-AI</span> Vendor Declaration (The Data Licensing Standard for AI, v0.1) <span class="nb">(https:/</span><span class="nb">/</span><span class="nb">datalicensingstandard.org/</span><span class="nb">schema/</span><span class="nb">0.3.0/</span><span class="nb">tdls-ai-vendor-declaration.schema.json)</span></code>. A declaration that validates has the right fields; validation scores nothing.</p>
 <h2 id="read-license">Read a license against a declaration</h2>
 <p>After the install commands above:</p>
-<pre><code><span class="nb">.venv/bin/python</span> validate.py <span class="nb">read-license</span> <span class="nb">example-license-reading.json</span> <span class="nb">--declaration</span> <span class="nb">example-declaration.json</span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">read-license</span> <span class="nb">example-license-reading.json</span> <span class="nb">--declaration</span> <span class="nb">example-declaration.json</span></span></code></pre>
 <p>It prints which blocks of the declaration are populated for each warranty in the buyer's file, each answer it marks with <code>[pin]</code>, and, where it marks none, the Specifications Pin with the declaration's <span class="nb">SHA-256</span> filled in. Scoring is the buyer's. A buyer writes its own input file from the rows of <code>license_forms</code> in <code><span class="nb">schema/crosswalk-0.3.1.json</span></code>. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or the form check cannot run.</p>
 <p id="time-stamp-token">To request an RFC 3161 <span class="nb">time-stamp</span> token over a declaration, put the address of a <span class="nb">time-stamp</span> authority in place of URL:</p>
-<pre><code>openssl ts <span class="nb">-query</span> <span class="nb">-data</span> declaration.json <span class="nb">-sha256</span> <span class="nb">-cert</span> <span class="nb">-out</span> declaration.tsq
-curl <span class="nb">-sS</span> <span class="nb">-H</span> <span class="nb">&quot;Content-Type:</span> <span class="nb">application/timestamp-query&quot;</span> <span class="nb">--data-binary</span> @declaration.tsq URL <span class="nb">-o</span> declaration.tsr</code></pre>
+<pre class="cmd"><code><span class="ln">openssl ts <span class="nb">-query</span> <span class="nb">-data</span> declaration.json <span class="nb">-sha256</span> <span class="nb">-cert</span> <span class="nb">-out</span> declaration.tsq
+</span><span class="ln">curl <span class="nb">-sS</span> <span class="nb">-H</span> <span class="nb">&quot;Content-Type:</span> <span class="nb">application/timestamp-query&quot;</span> <span class="nb">--data-binary</span> @declaration.tsq URL <span class="nb">-o</span> declaration.tsr</span></code></pre>
 <p>Name the token file with <code><span class="nb">--tsr</span> declaration.tsr</code>. The command then says whether the content type of a <span class="nb">time-stamp</span> token and the declaration's <span class="nb">SHA-256</span> digest are present in the file; <code>openssl ts <span class="nb">-verify</span></code> checks the token's structure and signature.</p>
 <p id="bridge-croissant">To turn a dataset description in the form of the MLCommons Croissant Format Specification, Version 1.1, into a partial declaration:</p>
-<pre><code><span class="nb">.venv/bin/python</span> validate.py <span class="nb">bridge-croissant</span> <span class="nb">example-croissant.json</span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">bridge-croissant</span> <span class="nb">example-croissant.json</span></span></code></pre>
 <p>It prints the partial declaration on standard output and, on standard error, each unwritten Annex A block, marked missing or partial. The result is partial and unsigned.</p>
 </main>
 <footer class="site"><div class="in">
