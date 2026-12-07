@@ -10,7 +10,7 @@ SHA-256 pinned below; the build stops on any difference.
 Each Part, Requirement and Annex gets a page at https://datalicensingstandard.org/v0.1/<id>/ whose sealed block
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
 the Markdown copies put together give back the sealed source byte for byte, and that the words of every page's
-sealed block equal the words of its section. Needs Python 3.9 or later and pandoc 3."""
+sealed block equal the words of its section. Needs Python 3.12 or later and pandoc 3."""
 import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys
 from pathlib import Path
 

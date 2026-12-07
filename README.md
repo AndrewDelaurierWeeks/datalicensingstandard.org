@@ -12,7 +12,7 @@ From a checkout of the venue at commit e2a2cca:
 python3 build/build.py --venue PATH_TO_VENUE --out docs
 ```
 
-The build stops if a sealed file differs from its SHA-256, if the Markdown copies do not give back the sealed source, or if the words of a page's sealed block differ from its section. It needs Python 3.9 or later, pandoc 3, and pdftotext (poppler) to check the cover's words on the home page and the colophon's words against the sealed PDF.
+The build stops if a sealed file differs from its SHA-256, if the Markdown copies do not give back the sealed source, or if the words of a page's sealed block differ from its section. It needs Python 3.12 or later, pandoc 3, and pdftotext (poppler) to check the cover's words on the home page and the colophon's words against the sealed PDF.
 
 The home page sets the cover of the sealed PDF as a page. Its engraved device moves by `build/assets/hero.js`, the one script on the site (served under a name that carries its hash), which loads only from this site; the device's image in `build/assets/device/` is cut from that cover, and its point files are drawn from it. Without the script the page shows the engraving still. After 5 seconds without pointer movement the device holds still and the script stops running until the next movement, a touch on the device or a press.
 
