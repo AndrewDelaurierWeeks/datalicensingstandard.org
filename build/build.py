@@ -995,6 +995,11 @@ def main():
     # D (lettered 2026-12-04): the Pin's block carries a class, so the stylesheet can select it whole on one click
     bp_frag, n_pin = re.subn(r'(<h2 id="the-specifications-pin">[^<]*</h2>\s*<pre class="text)(">)', r"\1 pin\2", bp_frag)
     if n_pin != 1: die("the profile's section 4 does not open with the Pin's block")
+    # 3 (lettered 2026-12-06): one line between the heading of section 4 and the Pin says how the Pin selects. The line is the
+    # site's own and stays outside the Pin's block; the word check below reads its words against the same sentence written there, and takes it out by its class before it compares.
+    PIN_CUE = "One click or one long press selects the whole Pin."
+    bp_frag, n_cue = re.subn(r'(<h2 id="the-specifications-pin">[^<]*</h2>\s*)(<pre class="text pin">)', rf'\1<p class="pincue">{PIN_CUE}</p>\n\2', bp_frag)
+    if n_cue != 1: die("the cue line found no place between the heading of section 4 and the Pin")
     bp_desc = f"{bp_title}, {bp_date}. {bp_companion} {bp_lead}"
     # E (lettered 2026-12-04): each "Placement in the form." paragraph has an address, placement-5-1 and placement-5-2
     place = "<p><strong>Placement in the form.</strong>"
@@ -1053,7 +1058,9 @@ def main():
 <dt>Links</dt><dd>The links on requirement, Part, Annex and question numbers are added by this site; the words of the sealed text are unchanged.</dd>
 <dt>The profile as sealed</dt><dd><a href="/{BP}.md">/{BP}.md</a>, SHA-256 <span class="hash">{sha(bp_bytes)}</span></dd>
 </dl>"""
-    got = words(re.sub(r"<[^>]+>", " ", re.search(r'<div class="sealed bp"[^>]*>(.*?)</div>\n<section class="bpseal"', bp_body, re.S).group(1)))
+    bp_block = re.search(r'<div class="sealed bp"[^>]*>(.*?)</div>\n<section class="bpseal"', bp_body, re.S).group(1)
+    if re.findall(r'<p class="pincue">(.*?)</p>', bp_block, re.S) != ["One click or one long press selects the whole Pin."]: die("the sealed block does not hold the one cue line with its own words alone")
+    got = words(re.sub(r"<[^>]+>", " ", re.sub(r'<p class="pincue">.*?</p>', "", bp_block, count=1, flags=re.S)))
     want = words(re.sub(r"(?m)^\s*(?:\d\.  |\d\d\. |-   )", "", pandoc(bp_md, "plain")))
     if got != want:
         i = next((n for n, (x, y) in enumerate(zip(got, want)) if x != y), min(len(got), len(want)))

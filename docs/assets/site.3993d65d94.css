@@ -374,6 +374,10 @@ main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;fo
 .sealed.bp pre,.bpseal pre{white-space:pre-wrap}
 /* The Specifications Pin selects whole on one click or one long press; no script. */
 .sealed.bp pre.pin{-webkit-user-select:all;user-select:all}
+/* The Pin on screen: a frame, and above it one line, set as the table headers are, that says how the Pin selects. Paper carries neither. */
+@media screen{.sealed.bp pre.pin{background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--green)}}
+.sealed.bp .pincue{margin:0 0 8px;font:500 11.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media print{.sealed.bp .pincue{display:none}}
 .bpseal pre code{overflow-wrap:anywhere}
 /* The profile's eleven download commands select whole on one click or one long press, so one paste fetches every file; a command that wraps hangs under its first line. */
 .bpseal pre.all{-webkit-user-select:all;user-select:all}
