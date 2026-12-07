@@ -1268,6 +1268,9 @@ Allow: /
 
 Sitemap: {SITE}/sitemap.xml
 """)
+    # 7 (lettered 2026-12-07): in llms.txt the entry of tdls-gate.py carries, after the table's cell, the README's sentence on what
+    # the program checks, as written (checked here)
+    gate_checks = from_gate("It checks a vendor's declaration against the buyer's own files: the declaration's form under schema 0.3.0, the buyer's rules from a license reading file, the delivery's hash manifest, and the RFC 3161 time-stamp tokens over the declaration and over the manifest.")
     llms = [f"# {fm['title_display']} ({fm['short_name']}) {V}", "",
             f"> {fm['subtitle']}. {fm['version']}, {fm['date']}. {fm['author']}.", "",
             fm["scope_line"], "", fm["capacity"], "", conflict, "",
@@ -1295,7 +1298,7 @@ Sitemap: {SITE}/sitemap.xml
              f"- [crosswalk-0.3.1.json]({SITE}/{SCHEMA_DIR}/crosswalk-0.3.1.json): {bp_what['schema/crosswalk-0.3.1.json']}. Venue commit {PROFILE_COMMIT}.", "",
              # 1 (lettered 2026-12-06): the buyer gate's entries, in the venue's words; they name the venue commit that holds them
              f"## {from_gate('The buyer gate')}", "",
-             f"- [tdls-gate.py]({SITE}/{SCHEMA_DIR}/tdls-gate.py): {gate_what['schema/tdls-gate.py']}. Venue commit {GATE_COMMIT}.",
+             f"- [tdls-gate.py]({SITE}/{SCHEMA_DIR}/tdls-gate.py): {gate_what['schema/tdls-gate.py']}. {gate_checks} Venue commit {GATE_COMMIT}.",
              f"- [{GATE}.sha256]({SITE}/{GATE}.sha256): {gate_what[GATE + '.sha256']}. Venue commit {GATE_COMMIT}.",
              f"- [{GATE}.sha256.tsr]({SITE}/{GATE}.sha256.tsr): {gate_what[GATE + '.sha256.tsr']}. Venue commit {GATE_COMMIT}.", "",
              "## Optional", "",

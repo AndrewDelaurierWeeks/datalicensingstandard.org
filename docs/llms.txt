@@ -68,7 +68,7 @@ License: Text under Creative Commons Attribution 4.0 International, excluding ma
 
 ## The buyer gate
 
-- [tdls-gate.py](https://datalicensingstandard.org/schema/0.3.0/tdls-gate.py): The buyer gate, version 0.1.0. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
+- [tdls-gate.py](https://datalicensingstandard.org/schema/0.3.0/tdls-gate.py): The buyer gate, version 0.1.0. It checks a vendor's declaration against the buyer's own files: the declaration's form under schema 0.3.0, the buyer's rules from a license reading file, the delivery's hash manifest, and the RFC 3161 time-stamp tokens over the declaration and over the manifest. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
 - [TDLS-AI-Gate-0.1.0.sha256](https://datalicensingstandard.org/TDLS-AI-Gate-0.1.0.sha256): The SHA-256 of `schema/tdls-gate.py` and of each file in `schema/gate-vectors/`. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
 - [TDLS-AI-Gate-0.1.0.sha256.tsr](https://datalicensingstandard.org/TDLS-AI-Gate-0.1.0.sha256.tsr): The RFC 3161 time-stamp token over the SHA-256 of that list. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
 
