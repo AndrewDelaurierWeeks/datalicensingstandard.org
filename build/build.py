@@ -1078,7 +1078,7 @@ def main():
 </section>
 <dl class="record">
 <dt>Address</dt><dd><a href="{bp_url}">{bp_url}</a></dd>
-<dt>Links</dt><dd>The links on requirement, Part, Annex and question numbers are added by this site; the words of the sealed text are unchanged.</dd>
+<dt>Links</dt><dd>The links on requirement, Part, Annex and question numbers, and on screen the line above the Pin, are added by this site; the words of the sealed text are unchanged.</dd>
 <dt>The profile as sealed</dt><dd><a href="/{BP}.md">/{BP}.md</a>, SHA-256 <span class="hash">{sha(bp_bytes)}</span></dd>
 </dl>"""
     bp_block = re.search(r'<div class="sealed bp"[^>]*>(.*?)</div>\n<section class="bpseal"', bp_body, re.S).group(1)
