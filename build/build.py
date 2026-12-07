@@ -917,8 +917,12 @@ def main():
         return (f'<tr><td data-label="File"><a href="{href}">{n}</a></td><td data-label="What it is">{inline_md(gate_what[n])}</td>'
                 + (f'<td data-label="SHA-256" class="hash">{hx}</td>' if hx else "<td></td>") + "</tr>")
     gate_seal_h, gate_tests_h = G("Verify the gate's seal"), G("Run the test cases")
+    # 6 (lettered 2026-12-07): each subheading of the gate's section carries an id, so a subsection can be linked
+    gate_ids = {"Verify the gate's seal": "gate-seal", "Check a declaration": "gate-check", "Serve the gate to an agent": "gate-serve",
+                "Run the test cases": "gate-tests", "Limits": "gate-limits", "License": "gate-license"}
+    if len(set(gate_ids.values())) != len(gate_ids) or not {s for k, s in gate_blocks if k == "h3"} <= set(gate_ids): die("a subheading of the buyer gate's section has no id of its own written for it")
     gate_html = {
-        "h2": lambda s: f"<h2>{e(s)}</h2>", "h3": lambda s: f"<h3>{e(s)}</h3>", "p": lambda s: f"<p>{inline_md(s)}</p>",
+        "h2": lambda s: f"<h2>{e(s)}</h2>", "h3": lambda s: f'<h3 id="{gate_ids[s]}">{e(s)}</h3>', "p": lambda s: f"<p>{inline_md(s)}</p>",
         "cmd": lambda s: f"<pre><code>{e(s)}</code></pre>", "ul": lambda s: pandoc(s, "html5").strip(),
         "verify": lambda s: "<p>" + e(s).replace("&quot;Verify the seal&quot;", '&quot;<a href="/verify/">Verify the seal</a>&quot;') + "</p>",
         "files": lambda s: ('<div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256</th></tr></thead><tbody>'
