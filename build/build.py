@@ -3,9 +3,9 @@
 
     python3 build/build.py --venue PATH_TO_VENUE_CHECKOUT --out docs
 
-The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit 592e0d4, which holds the PDF,
+The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit e2a2cca, which holds the PDF,
 the source text, their SHA-256 list and their tokens sealed at commit de671fb unchanged, replaces schema/validate.py with
-version 0.3.1, and adds the binding profile, its list of SHA-256 values and its token, crosswalk 0.3.1 and six example files. Every sealed file is copied byte for byte and checked against the
+version 0.3.1, and adds the binding profile, its list of SHA-256 values and its token, crosswalk 0.3.1 and six example files, and adds the buyer gate 0.1.0, its list of SHA-256 values, its token and its test cases, with one sentence more in schema/LICENSE. Every sealed file is copied byte for byte and checked against the
 SHA-256 pinned below; the build stops on any difference.
 Each Part, Requirement and Annex gets a page at https://datalicensingstandard.org/v0.1/<id>/ whose sealed block
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
@@ -34,7 +34,7 @@ SCHEMA_FILES = {
     "tdls-ai-vendor-declaration.schema.json": "7abafb0f17069c25e3576fc80aba148976a4f061f21af1f0a91d973cc81653ba",
     "example-declaration.json":               "5fb0cdc4fe3ce1873d83be3566b96d5bd892c70302e93e4fec18d6374c4f0071",
     "crosswalk-0.3.0.json":                   "edd3995f5f400eb55a570be690797c6d4de8fd1cead145b17b7e5abf603737cc",
-    "LICENSE":                                None,
+    "LICENSE":                                "7d53b031a0bc7655f0046cc2444f7e2a55caed6f9d6f82b386324b36835bb9ab",
     # validator 0.3.1 and the files published with the binding profile; each value is its line in the profile's list
     "validate.py":                            "383f43b4457f4d715ceadaf1d5fe4c046df8357ba05245f144fcdcfb29989ca3",
     "crosswalk-0.3.1.json":                   "d344ddb85b1942f8bceba081c05f2c7215f6e48de9800ddf095120e272715d94",
@@ -44,6 +44,8 @@ SCHEMA_FILES = {
     "example-declaration-conflict.json":      "dc4bb3513bdf1a037ea450c77ebe05e5ac8c1e79c9efc0050ce483a7fc134cda",
     "example-declaration-fee.json":           "85439f8575d6827c617d4a17b12ba9e9547d5eb8b7f06fd72d51c52d49063384",
     "example-declaration-gap.json":           "edb5d1edac5bb6fb892a3c31782ba0894c32cab025aef4d9d859f243c2695337",
+    # the buyer gate 0.1.0; the value is its line in the gate's list
+    "tdls-gate.py":                           "a94fc3bd7554e3da74c17549c9b74f3a4002e1519c290b872bc2b30f1b85e4d2",
 }
 # The binding profile, as published at the venue commit below (read 2026-12-04): the profile, the list of SHA-256 values
 # of the profile and of the schema files named in BP_SCHEMA, and the RFC 3161 token over that list.
@@ -58,7 +60,18 @@ BP_SEALED = {
 BP_SCHEMA = ["validate.py", "crosswalk-0.3.1.json", "example-license-reading.json", "example-croissant.json",
              "example-declaration-attested.json", "example-declaration-conflict.json", "example-declaration-fee.json",
              "example-declaration-gap.json"]
-CHANGED = "2026-12-04"    # the date of the pages this build changes: the profile's page, the schema page, the home page, the contents
+# The buyer gate, as published at the venue commit below (read 2026-12-06): the program schema/tdls-gate.py, the list of the
+# SHA-256 values of the program and of the files under schema/gate-vectors/, and the time-stamp token over that list. The
+# program is served beside the schema; the list and the token are served at the site's root; the files under
+# schema/gate-vectors/ stay at the venue. The schema page is built from this commit, which holds every file that page serves.
+GATE_COMMIT = "e2a2cca72bee60af899e8f6bd0bffb4631dac535"
+GATE = "TDLS-AI-Gate-0.1.0"
+GATE_SEALED = {
+    f"{GATE}.sha256":     "93533bbe47b6651bdf55e5182cd7c21d67be77e1ff503719cbe65eb59045b8bf",
+    f"{GATE}.sha256.tsr": "98787136d189e0257e2323a0f5c3122eba699817c41c72caf4677f94ce43fab0",
+}
+SCHEMA_CHANGED = "2026-12-07"    # the date of the schema page, which carries the buyer gate from this date
+CHANGED = "2026-12-04"    # the date of the home page and the contents, and the date the profile carries; a page changed since then has a date constant of its own
 V0_SHA = "626b49613704368ae40b17d5cbbe20dfd3559961883d25cb8a1e9366dd21bf86"
 V0_ARCHIVE = f"{VENUE}/commit/9ef537703d4ef6d2fe7114da85f2dd584f31ba78"
 
@@ -490,9 +503,24 @@ def main():
     for n, hx in bp_list:
         if sha(served(n).read_bytes()) != hx: die(f"{n} served here does not have the SHA-256 the profile's list gives")
     BP_SUMS = dict(bp_list)
+    # the buyer gate's list and its token, byte for byte; the list names the program served here, with the SHA-256 it has here,
+    # and 254 files under schema/gate-vectors/, which stay at the venue
+    for name, want in GATE_SEALED.items():
+        b = (a.venue / name).read_bytes()
+        if sha(b) != want: die(f"{name} has SHA-256 {sha(b)}; the build expects {want}")
+        (out / name).write_bytes(b)
+    gate_list = [re.fullmatch(r"([0-9a-f]{64})  (\S+)", l) for l in (out / f"{GATE}.sha256").read_text().splitlines()]
+    if not all(gate_list): die(f"{GATE}.sha256 has a line not in sha256sum's form")
+    GATE_SUMS = {m.group(2): m.group(1) for m in gate_list}
+    if (len(gate_list), len(GATE_SUMS), sum(n.startswith("schema/gate-vectors/") for n in GATE_SUMS)) != (255, 255, 254) or "schema/tdls-gate.py" not in GATE_SUMS:
+        die(f"{GATE}.sha256 does not name schema/tdls-gate.py and 254 files under schema/gate-vectors/")
+    if not GATE_SUMS["schema/tdls-gate.py"] == SCHEMA_FILES["tdls-gate.py"] == sha((out / SCHEMA_DIR / "tdls-gate.py").read_bytes()):
+        die("schema/tdls-gate.py served here does not have the SHA-256 the gate's list gives")
     # the venue README's words for these files and for verifying the profile's seal, used as written (checked here)
     readme = (a.venue / "README.md").read_text()
-    bp_readme = readme[readme.index("## The binding profile\n"):readme.index("\n## License\n")]
+    for hd in ("## The binding profile\n", "\n## The buyer gate\n", "\n## License\n"):
+        if hd not in readme: die(f"the venue README has no heading {hd.strip()!r}")
+    bp_readme = readme[readme.index("## The binding profile\n"):readme.index("\n## The buyer gate\n")]
     bp_what = {}
     for m in re.finditer(r"(?m)^\| (`[^|]+`) \| ([^|]+) \|$", bp_readme):
         for n in re.findall(r"`([^`]+)`", m.group(1)): bp_what[n] = m.group(2).strip()
@@ -502,6 +530,19 @@ def main():
         return s
     def from_readme(s):
         if s not in bp_readme: die(f"the README's section on the binding profile does not carry: {s[:60]}")
+        return s
+    # the README's section on the buyer gate, a slice of its own: its table's rows and its words, used as written (checked here)
+    gate_readme = readme[readme.index("## The buyer gate\n"):readme.index("\n## License\n")]
+    gate_what = {m.group(1): m.group(2).strip() for m in re.finditer(r"(?m)^\| `([^`|]+)` \| (.+) \|$", gate_readme)}
+    gate_rows = {
+        f"{GATE}.sha256":       "The SHA-256 of `schema/tdls-gate.py` and of each file in `schema/gate-vectors/`",
+        f"{GATE}.sha256.tsr":   "The RFC 3161 time-stamp token over the SHA-256 of that list",
+        "schema/tdls-gate.py":  "The buyer gate, version 0.1.0",
+        "schema/gate-vectors/": "The test cases: tokens, root certificates, declarations, license reading files and a hash manifest, with `vectors.json`, which lists each case and the answer expected",
+    }
+    if list(gate_what.items()) != list(gate_rows.items()): die("the README's table for the buyer gate differs from the four rows written here")
+    def from_gate(s):
+        if s not in gate_readme: die(f"the README's section on the buyer gate does not carry: {s[:60]}")
         return s
 
     md_bytes = (out / SRC).read_bytes(); h = sha(md_bytes)
@@ -791,23 +832,111 @@ def main():
 <p id="bridge-croissant">{e(croissant_lead)}</p>
 <pre><code>{e(bridge)}</code></pre>
 <p>{e(bc_says)}</p>"""
+    # 1 (lettered 2026-12-06): the buyer gate. The README's section "The buyer gate" is set here whole and in its order through
+    # "Limits": each sentence, table cell, list item and command is written as the README has it, and G stops the build where
+    # the README differs. The README's table takes this page's form for a table of files, with a SHA-256 column: the program
+    # carries its line in the gate's list, the list and the token their own values, and the folder of test cases, which stays
+    # at the venue, a link to the venue commit. One sentence is the site's own (class "venue-clone"): it says where the
+    # commands that need the folder of test cases run. The words "Verify the seal" link to /verify/, which names that root.
+    G = from_gate
+    gate_blocks = [
+        ("h2", G("The buyer gate")),
+        ("p", G("`schema/tdls-gate.py`, version 0.1.0, is a program a buyer runs before buying or ingesting data. It checks a vendor's declaration against the buyer's own files: the declaration's form under schema 0.3.0, the buyer's rules from a license reading file, the delivery's hash manifest, and the RFC 3161 time-stamp tokens over the declaration and over the manifest. It runs on the Python standard library, with nothing to install. It opens no network connection and starts no other program. It needs Python 3.11 or later, and was tested with Python 3.11, 3.12 and 3.13.")),
+        ("files", None),
+        ("clone", None),
+        ("h3", G("Verify the gate's seal")),
+        ("p", G("Check the files against the list:")),
+        ("cmd", G("sha256sum -c TDLS-AI-Gate-0.1.0.sha256")),
+        ("p", G("It prints one line ending in `OK` for each file.")),
+        ("verify", G("Verify the token against the list, with the root certificate named under \"Verify the seal\":")),
+        ("cmd", G("openssl ts -verify -data TDLS-AI-Gate-0.1.0.sha256 -in TDLS-AI-Gate-0.1.0.sha256.tsr -CAfile /etc/ssl/certs/DigiCert_Trusted_Root_G4.pem")),
+        ("p", G("It prints `Verification: OK`, after a line on standard error that names OpenSSL's configuration file.")),
+        ("p", G("To read the token's time (the line `Time stamp:`):")),
+        ("cmd", G("openssl ts -reply -in TDLS-AI-Gate-0.1.0.sha256.tsr -text")),
+        ("h3", G("Check a declaration")),
+        ("p", G("In `schema/`:")),
+        ("cmd", G("python3 tdls-gate.py check --declaration example-declaration.json --reading example-license-reading.json")),
+        ("p", G("It prints a line with its version and the schema's, then one line for each check it runs, beginning `passes` or `fails`, with the places where the declaration does not meet the schema listed under that check. Then it prints any notices, the count of checks run and failed, and the SHA-256 of the license reading file and of the declaration. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or a check cannot run.")),
+        ("p", G("The flags:")),
+        ("ul", G("- `--declaration FILE`, the vendor's declaration. Required.\n"
+                  "- `--reading FILE`, the buyer's license reading file, in the form `read-license` reads. Its `pin` object may also carry `declaration_tsr_sha256`, the SHA-256 of the token over the declaration; `read-license` 0.3.1 reads the same file and passes over that key.\n"
+                  "- `--declaration-tsr FILE`, the RFC 3161 time-stamp token over the declaration.\n"
+                  "- `--manifest FILE`, the delivery's hash manifest, hashed with the algorithm the declaration names in `delivery.hash_algorithm`.\n"
+                  "- `--manifest-tsr FILE`, the RFC 3161 time-stamp token over the manifest hash (R1).\n"
+                  "- `--root FILE`, up to 16 root certificates in PEM, the form `openssl ts -verify -CAfile` reads. With it, the gate also checks each token's signature, its signing-certificate attribute, and a path of certificates from the token's signer to a root in this file. Without it, the gate checks that a token is granted and compares its imprint, and it checks nothing about who issued the token; those checks are left for `openssl ts -verify`.\n"
+                  "- `--as-of DATE`, a date such as 2026-12-08. Where the declaration's `expires_at` has passed by that date, the gate prints a notice. The schema says of that date that it \"sets no end to the vendor's statement about the delivery this declaration accompanies\", so the notice changes no count and no exit code. The gate reads no clock.\n"
+                  "- `--schema FILE`, the schema file. The gate runs only when the file's SHA-256 is that of schema 0.3.0 as published here.")),
+        ("p", G("The gate prints no mark on a vendor or a dataset.")),
+        ("p", G("With `--root`, these are the checks of a token and the clauses they rest on:")),
+        ("ul", G("- The response and the token, read by their templates: RFC 3161, section 2.4.2; RFC 5652, sections 5.1 to 5.3.\n"
+                  "- The content-type and message-digest attributes and the signature: RFC 5652, sections 5.4, 5.6, 11.1 and 11.2; RFC 8017, section 8.2.2; RFC 6090, sections 5.4.3 and 7.2.\n"
+                  "- The signing-certificate attribute, which names the signer's certificate first: RFC 2634 and RFC 5035, section 5.4; RFC 5816.\n"
+                  "- The path to a root, each certificate valid at the token's time, each issuer allowed to sign certificates within its path length: RFC 5280, sections 4.2.1.3, 4.2.1.9 and 6.1.\n"
+                  "- The signer's certificate names time-stamping as its one purpose, in an extension marked critical: RFC 3161, section 2.3.")),
+        ("h3", G("Serve the gate to an agent")),
+        ("cmd", G("python3 tdls-gate.py serve --dir FOLDER")),
+        ("p", G("It runs a Model Context Protocol server over stdio, for protocol versions 2026-07-28 and 2025-11-25. The server offers one tool, `check_declaration`, which runs the checks of `check` on files inside FOLDER, named by paths relative to it. It opens each folder on the way to a file without following a link. On a system whose `os.open` takes no folder handle, it compares each file's real path with the folder's before it opens the file, and a link changed between the two is not caught. It reads only regular files of a fixed size or less, and no file with more than one hard link. Its answers hold no free text from a vendor's file: a value from that file appears in an answer only where the schema lists the values it may take, such as a tier or a hash algorithm.")),
+        ("h3", G("Run the test cases")),
+        ("p", G("In `schema/`:")),
+        ("cmd", G("python3 tdls-gate.py selftest")),
+        ("p", G("It prints `selftest: 238 cases run; failed: 0` and exits 0. For each token case, `vectors.json` also records the answer of `openssl ts -verify` (OpenSSL 3.0.13), run at the token's own time when the cases were made. No token case is accepted by the gate and refused by OpenSSL.")),
+        ("h3", G("Limits")),
+        ("ul", G("- The gate checks no certificate for revocation.\n"
+                  "- It reads signatures in RSASSA-PKCS1-v1_5 (RFC 8017) and in ECDSA on the curves P-256 and P-384, each with SHA-256, SHA-384 or SHA-512. Each of these gives exit 2:\n"
+                  "  - another algorithm, or a signature algorithm whose hash differs from the signer's digest;\n"
+                  "  - an RSA key with a modulus that is even, under 2048 or over 16384 bits, a public exponent that is even, under 65537 or over 64 bits, or an exponent not under the modulus;\n"
+                  "  - a critical extension it does not read, or a key identifier marked critical;\n"
+                  "  - name constraints, policy constraints, policy mappings, an inhibit any policy extension, IP address or autonomous system extensions, a proxy certificate extension or a certificate type extension (2.16.840.1.113730.1.1);\n"
+                  "  - a token dated before 1970, extensions in a token, a revocation list carried in a token, more than 32 certificates in a token, two certificates in a token with the signer's serial number, a signer named by its key identifier, or a millisecond or microsecond count outside 1 to 999;\n"
+                  "  - a policy qualifier other than a CPS pointer or a user notice, or one that does not fit its template in RFC 5280, section 4.2.1.4;\n"
+                  "  - a certificate on the path, or a root, whose name differs only in case, spaces or string type from the name it must match;\n"
+                  "  - two roots in the root file that fit one certificate;\n"
+                  "  - a root file with any PEM block other than a certificate, or with an empty line inside a block, or a root that is not self-signed or whose own signature algorithm is not one the gate reads.\n"
+                  "- It reads each token, and each certificate the token carries, in DER, and it compares names byte for byte, so a name in the TSA field, the signer's identifier or the signing-certificate attribute that differs only in case, spaces or string type fails its check. It requires the content-type attribute of RFC 5652, section 11.1, to name the content of a time-stamp token. It builds one path as `openssl ts -verify` in OpenSSL 3.0.13 does when run at the token's time: at each step a root that fits, or else, of the certificates the token carries whose name and key identifiers fit, the first valid at the token's time or else the one valid longest, and it refuses the token when that certificate's key does not verify. A self-signed certificate ends the path only where it is itself in the root file. It counts a certificate valid at the token's time when that time is at or after its notBefore and before its notAfter, as OpenSSL 3.0.13 counts it. It refuses or cannot check some tokens that `openssl ts -verify` accepts.\n"
+                  "- A manifest hashed with blake3 gives exit 2, because the Python standard library does not compute that hash.\n"
+                  "- Where the buyer's file lists no-gap requirements, a gap answer under a path longer than 1,024 characters gives exit 2.\n"
+                  "- A declaration near the 8 MiB limit can take about 30 seconds to check, and the output lists every check, so a declaration holding very many gap answers gives a long output.")),
+    ]
+    def gate_row(n):
+        if n == "schema/gate-vectors/": href, hx = f"{VENUE}/tree/{GATE_COMMIT}/schema/gate-vectors", None
+        elif n.startswith("schema/"): href, hx = f"/{SCHEMA_DIR}/{n.removeprefix('schema/')}", GATE_SUMS[n]
+        else: href, hx = f"/{n}", sha((out / n).read_bytes())
+        return (f'<tr><td data-label="File"><a href="{href}">{n}</a></td><td data-label="What it is">{inline_md(gate_what[n])}</td>'
+                + (f'<td data-label="SHA-256" class="hash">{hx}</td>' if hx else "<td></td>") + "</tr>")
+    gate_seal_h, gate_tests_h = G("Verify the gate's seal"), G("Run the test cases")
+    gate_html = {
+        "h2": lambda s: f"<h2>{e(s)}</h2>", "h3": lambda s: f"<h3>{e(s)}</h3>", "p": lambda s: f"<p>{inline_md(s)}</p>",
+        "cmd": lambda s: f"<pre><code>{e(s)}</code></pre>", "ul": lambda s: pandoc(s, "html5").strip(),
+        "verify": lambda s: "<p>" + e(s).replace("&quot;Verify the seal&quot;", '&quot;<a href="/verify/">Verify the seal</a>&quot;') + "</p>",
+        "files": lambda s: ('<div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256</th></tr></thead><tbody>'
+                            + "".join(gate_row(n) for n in gate_what) + "</tbody></table></div>"),
+        "clone": lambda s: ('<p class="venue-clone">The list names 255 files, 254 of them under <code>schema/gate-vectors/</code> at the venue, so the commands under '
+                            f'&quot;{e(gate_seal_h)}&quot; and &quot;{e(gate_tests_h)}&quot; run in a clone of the venue at <a href="{VENUE}/tree/{GATE_COMMIT}">commit {GATE_COMMIT[:7]}</a>.</p>'),
+    }
+    gate_pg = '<section id="buyer-gate">\n' + "\n".join(gate_html[k](s) for k, s in gate_blocks) + "\n</section>"
+    if gate_pg.count('&quot;<a href="/verify/">Verify the seal</a>&quot;') != 1: die("the buyer gate's section does not link the words \"Verify the seal\" once")
+    # the section's words are the README's words in their order, with the site's one sentence and the SHA-256 column added
+    gate_own = r'<p class="venue-clone">.*?</p>|<th>SHA-256</th>|<td data-label="SHA-256" class="hash">[0-9a-f]{64}</td>'
+    if len(re.findall(gate_own, gate_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(gate_own, " ", gate_pg))) != words(gate_readme):
+        die("the schema page's section on the buyer gate differs from the words of the README's section")
+    schema_pg += "\n" + gate_pg
     # R (lettered 2026-12-05): each line of a command block of the schema page is its own span, so print can hang each command
     def cmd_lines(m):
         lines = m.group(1).split("\n")
         return '<pre class="cmd"><code>' + "".join(f'<span class="ln">{l}{chr(10) if i < len(lines) - 1 else ""}</span>' for i, l in enumerate(lines)) + "</code></pre>"
     schema_pg, n_cmd = re.subn(r"<pre><code>(.*?)</code></pre>", cmd_lines, schema_pg, flags=re.S)
-    if n_cmd != 6 or schema_pg.count('<span class="ln">') != 7: die("the schema page no longer has six command blocks holding seven commands")
+    if n_cmd != 12 or schema_pg.count('<span class="ln">') != 13: die("the schema page no longer has twelve command blocks holding thirteen commands")
     (out / "schema").mkdir(exist_ok=True)
     sdesc = "The machine-readable vendor declaration of The Data Licensing Standard for AI, version 0.1: schema 0.3.0, example, validator and crosswalk."
     for p in ("schema", SCHEMA_DIR):
         stitle = f"The vendor declaration schema 0.3.0 · {fm['short_name']} {V}"
-        sg = ld_page(f"{SITE}/schema/", stitle, sdesc, about=SCHEMA_ID, crumbs=[("Home", SITE + "/"), ("Schema", f"{SITE}/schema/")], modified=CHANGED)
+        sg = ld_page(f"{SITE}/schema/", stitle, sdesc, about=SCHEMA_ID, crumbs=[("Home", SITE + "/"), ("Schema", f"{SITE}/schema/")], modified=SCHEMA_CHANGED)
         sg += [{"@type": "MediaObject", "@id": SCHEMA_ID, "name": schema_json.get("title", "The vendor declaration schema"), "url": SCHEMA_ID,
                 "contentUrl": SCHEMA_ID, "version": "0.3.0", "encodingFormat": "application/schema+json", "license": PART7, "isPartOf": {"@id": STD_ID},
                 "author": {"@id": PERSON_ID}, "sha256": sha((out / SCHEMA_DIR / "tdls-ai-vendor-declaration.schema.json").read_bytes())},
                ld_standard(fm), ld_person(fm)]
         (out / p / "index.html").write_text(page(title=stitle, desc=sdesc, path="/schema/", body=schema_pg, current="/schema/", wide=True, fm=fm, ld=sg,
-                                                 venue_commit=PROFILE_COMMIT))
+                                                 venue_commit=GATE_COMMIT))
 
     vfiles = [("TDLS-AI-v0.1.pdf", "The document, 83 pages"), ("TDLS-AI-v0.1.md", "The Markdown source of the document's text"),
               ("TDLS-AI-v0.1.sha256", "The SHA-256 of the PDF and of the source text"),
@@ -1093,6 +1222,11 @@ Sitemap: {SITE}/sitemap.xml
              f"- [{BP}.md]({SITE}/{BP}.md): {bp_what[BP + '.md']}. SHA-256 {sha(bp_bytes)}. Venue commit {PROFILE_COMMIT}.",
              f"- [validate.py]({SITE}/{SCHEMA_DIR}/validate.py): {bp_what['schema/validate.py']}. Venue commit {PROFILE_COMMIT}.",
              f"- [crosswalk-0.3.1.json]({SITE}/{SCHEMA_DIR}/crosswalk-0.3.1.json): {bp_what['schema/crosswalk-0.3.1.json']}. Venue commit {PROFILE_COMMIT}.", "",
+             # 1 (lettered 2026-12-06): the buyer gate's entries, in the venue's words; they name the venue commit that holds them
+             f"## {from_gate('The buyer gate')}", "",
+             f"- [tdls-gate.py]({SITE}/{SCHEMA_DIR}/tdls-gate.py): {gate_what['schema/tdls-gate.py']}. Venue commit {GATE_COMMIT}.",
+             f"- [{GATE}.sha256]({SITE}/{GATE}.sha256): {gate_what[GATE + '.sha256']}. Venue commit {GATE_COMMIT}.",
+             f"- [{GATE}.sha256.tsr]({SITE}/{GATE}.sha256.tsr): {gate_what[GATE + '.sha256.tsr']}. Venue commit {GATE_COMMIT}.", "",
              "## Optional", "",
              f"- [Verify the seal]({SITE}/verify/): the SHA-256 values and the RFC 3161 tokens",
              f"- [The venue]({VENUE}): the same sealed files, commit {VENUE_COMMIT}", ""]
@@ -1100,7 +1234,7 @@ Sitemap: {SITE}/sitemap.xml
     (out / "llms-full.txt").write_bytes(md_bytes)                    # the sealed source, byte for byte, under the name AI tools look for
     pages = ["/", f"/{V}/"] + [f"/{V}/{s}/" for s, *_ in toc] + ["/schema/", "/verify/", "/colophon/", "/security-elements/", BP_PATH]
     files = [f"/{SRC}", "/TDLS-AI-v0.1.pdf", f"/{SCHEMA_DIR}/tdls-ai-vendor-declaration.schema.json"]
-    lastmod = lambda u: CHANGED if u in ("/", f"/{V}/", "/schema/", BP_PATH) else BUILD_DATE
+    lastmod = lambda u: SCHEMA_CHANGED if u == "/schema/" else CHANGED if u in ("/", f"/{V}/", BP_PATH) else BUILD_DATE
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{lastmod(u)}</lastmod></url>\n" for u in pages)
                                      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-11-24</lastmod></url>\n" for u in files)

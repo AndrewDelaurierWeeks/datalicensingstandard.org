@@ -72,6 +72,8 @@ pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
 hr{border:0;border-top:1px solid var(--rule);margin:28px 0}
 /* On paper each command of the schema page shows whole: it wraps only at a space, its continuation lines hang two characters in, and its block stays on one page. On screen nothing changes. */
 @media print{pre.cmd{white-space:pre-wrap;break-inside:avoid}pre.cmd span.ln{display:block;padding-left:2ch;text-indent:-2ch}}
+/* On paper each heading of the buyer gate's section stays with the text that follows it. */
+@media print{#buyer-gate h2,#buyer-gate h3{break-after:avoid}}
 
 /* the sealed block: the section's text, as sealed */
 .sealed{border-top:2px solid var(--ink);padding-top:6px}

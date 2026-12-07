@@ -66,6 +66,12 @@ License: Text under Creative Commons Attribution 4.0 International, excluding ma
 - [validate.py](https://datalicensingstandard.org/schema/0.3.0/validate.py): The validator, version 0.3.1: the validation and conversion commands as published with v0.1, and two added commands, `bridge-croissant` and `read-license`. Venue commit 592e0d4d7c8a84dedb1303b4f5f8708e5512b65d.
 - [crosswalk-0.3.1.json](https://datalicensingstandard.org/schema/0.3.0/crosswalk-0.3.1.json): Crosswalk 0.3.0 with the license-form rows of the profile. Venue commit 592e0d4d7c8a84dedb1303b4f5f8708e5512b65d.
 
+## The buyer gate
+
+- [tdls-gate.py](https://datalicensingstandard.org/schema/0.3.0/tdls-gate.py): The buyer gate, version 0.1.0. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
+- [TDLS-AI-Gate-0.1.0.sha256](https://datalicensingstandard.org/TDLS-AI-Gate-0.1.0.sha256): The SHA-256 of `schema/tdls-gate.py` and of each file in `schema/gate-vectors/`. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
+- [TDLS-AI-Gate-0.1.0.sha256.tsr](https://datalicensingstandard.org/TDLS-AI-Gate-0.1.0.sha256.tsr): The RFC 3161 time-stamp token over the SHA-256 of that list. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
+
 ## Optional
 
 - [Verify the seal](https://datalicensingstandard.org/verify/): the SHA-256 values and the RFC 3161 tokens

@@ -6,7 +6,7 @@ The sealed files are published at https://github.com/AndrewDelaurierWeeks/data-l
 
 ## Build
 
-From a checkout of the venue at commit 592e0d4:
+From a checkout of the venue at commit e2a2cca:
 
 ```
 python3 build/build.py --venue PATH_TO_VENUE --out docs
