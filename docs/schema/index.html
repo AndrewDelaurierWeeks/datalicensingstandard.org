@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.816a5f729f.css" integrity="sha384-lqIakVRql8c85KXvVpmAtUa0RUqJMeLSi/5CiB6nYgXo/csGkNuoLJRXyZgVb40y">
+<link rel="stylesheet" href="/assets/site.220e02748b.css" integrity="sha384-gF+CFWObxuVzYHCWVNA0YFFiSia0MnqUU5N5MmO4e1ZEwKP9nNFLZ8TJ2s/siBDg">
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
@@ -56,18 +56,18 @@
 <p class="short">The text that defines the fields is <a href="/v0.1/annex-a/">Annex A</a>. To validate a declaration, from a folder holding these files:</p>
 <pre class="cmd"><code><span class="ln">python3 <span class="nb">-m</span> venv .venv</span></code></pre>
 <pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/pip</span> install jsonschema <span class="nb">rfc3339-validator</span></span></code></pre>
-<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">tdls-ai-vendor-declaration.schema.json</span> <span class="nb">example-declaration.json</span></span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb n38">tdls-ai-vendor-declaration.schema.json</span> <span class="nb n24">example-declaration.json</span></span></code></pre>
 <p>The last command prints <code>valid: <span class="nb">example-declaration.json</span> conforms to <span class="nb">TDLS-AI</span> Vendor Declaration (The Data Licensing Standard for AI, v0.1) <span class="nb">(https:/</span><span class="nb">/</span><span class="nb">datalicensingstandard.org/</span><span class="nb">schema/</span><span class="nb">0.3.0/</span><span class="nb">tdls-ai-vendor-declaration.schema.json)</span></code>. A declaration that validates has the right fields; validation scores nothing.</p>
 <h2 id="read-license">Read a license against a declaration</h2>
 <p class="short">After the install commands above:</p>
-<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">read-license</span> <span class="nb">example-license-reading.json</span> <span class="nb">--declaration</span> <span class="nb">example-declaration.json</span></span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">read-license</span> <span class="nb n28">example-license-reading.json</span> <span class="nb">--declaration</span> <span class="nb n24">example-declaration.json</span></span></code></pre>
 <p>It prints which blocks of the declaration are populated for each warranty in the buyer's file, each answer it marks with <code>[pin]</code>, and, where it marks none, the Specifications Pin with the declaration's <span class="nb">SHA-256</span> filled in. Scoring is the buyer's. A buyer writes its own input file from the rows of <code>license_forms</code> in <code><span class="nb">schema/crosswalk-0.3.1.json</span></code>. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or the form check cannot run.</p>
 <p class="short" id="time-stamp-token">To request an RFC 3161 <span class="nb">time-stamp</span> token over a declaration, put the address of a <span class="nb">time-stamp</span> authority in place of URL:</p>
 <pre class="cmd"><code><span class="ln">openssl ts <span class="nb">-query</span> <span class="nb">-data</span> declaration.json <span class="nb">-sha256</span> <span class="nb">-cert</span> <span class="nb">-out</span> declaration.tsq
-</span><span class="ln">curl <span class="nb">-sS</span> <span class="nb">-H</span> <span class="nb">&quot;Content-Type:</span> <span class="nb">application/timestamp-query&quot;</span> <span class="nb">--data-binary</span> @declaration.tsq URL <span class="nb">-o</span> declaration.tsr</span></code></pre>
+</span><span class="ln">curl <span class="nb">-sS</span> <span class="nb">-H</span> <span class="nb">&quot;Content-Type:</span> <span class="nb n28">application/timestamp-query&quot;</span> <span class="nb">--data-binary</span> @declaration.tsq URL <span class="nb">-o</span> declaration.tsr</span></code></pre>
 <p class="short">Name the token file with <code><span class="nb">--tsr</span> declaration.tsr</code>. The command then says whether the content type of a <span class="nb">time-stamp</span> token and the declaration's <span class="nb">SHA-256</span> digest are present in the file; <code>openssl ts <span class="nb">-verify</span></code> checks the token's structure and signature.</p>
 <p class="short" id="bridge-croissant">To turn a dataset description in the form of the MLCommons Croissant Format Specification, Version 1.1, into a partial declaration:</p>
-<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">bridge-croissant</span> <span class="nb">example-croissant.json</span></span></code></pre>
+<pre class="cmd"><code><span class="ln"><span class="nb">.venv/bin/python</span> validate.py <span class="nb">bridge-croissant</span> <span class="nb n22">example-croissant.json</span></span></code></pre>
 <p class="short">It prints the partial declaration on standard output and, on standard error, each unwritten Annex A block, marked missing or partial. The result is partial and unsigned.</p>
 <section id="buyer-gate">
 <h2>The buyer gate</h2>
@@ -76,16 +76,16 @@
 <p class="short venue-clone">The list names 255 files, 254 of them under <code><span class="nb">schema/gate-vectors/</span></code> at the venue, so the commands under &quot;Verify the gate&#x27;s seal&quot; and &quot;Run the test cases&quot; run in a clone of the venue at <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard/tree/e2a2cca72bee60af899e8f6bd0bffb4631dac535">commit e2a2cca</a>.</p>
 <h3>Verify the gate&#x27;s seal</h3>
 <p class="short">Check the files against the list:</p>
-<pre class="cmd"><code><span class="ln">sha256sum <span class="nb">-c</span> <span class="nb">TDLS-AI-Gate-0.1.0.sha256</span></span></code></pre>
+<pre class="cmd"><code><span class="ln">sha256sum <span class="nb">-c</span> <span class="nb n25">TDLS-AI-Gate-0.1.0.sha256</span></span></code></pre>
 <p class="short">It prints one line ending in <code>OK</code> for each file.</p>
 <p class="short">Verify the token against the list, with the root certificate named under &quot;<a href="/verify/">Verify the seal</a>&quot;:</p>
-<pre class="cmd"><code><span class="ln">openssl ts <span class="nb">-verify</span> <span class="nb">-data</span> <span class="nb">TDLS-AI-Gate-0.1.0.sha256</span> <span class="nb">-in</span> <span class="nb">TDLS-AI-Gate-0.1.0.sha256.tsr</span> <span class="nb">-CAfile</span> <span class="nb">/etc/ssl/certs/DigiCert_Trusted_Root_G4.pem</span></span></code></pre>
+<pre class="cmd"><code><span class="ln">openssl ts <span class="nb">-verify</span> <span class="nb">-data</span> <span class="nb n25">TDLS-AI-Gate-0.1.0.sha256</span> <span class="nb">-in</span> <span class="nb n29">TDLS-AI-Gate-0.1.0.sha256.tsr</span> <span class="nb">-CAfile</span> <span class="nb n43">/etc/ssl/certs/DigiCert_Trusted_Root_G4.pem</span></span></code></pre>
 <p class="short">It prints <code>Verification: OK</code>, after a line on standard error that names OpenSSL's configuration file.</p>
 <p class="short">To read the token's time (the line <code>Time stamp:</code>):</p>
-<pre class="cmd"><code><span class="ln">openssl ts <span class="nb">-reply</span> <span class="nb">-in</span> <span class="nb">TDLS-AI-Gate-0.1.0.sha256.tsr</span> <span class="nb">-text</span></span></code></pre>
+<pre class="cmd"><code><span class="ln">openssl ts <span class="nb">-reply</span> <span class="nb">-in</span> <span class="nb n29">TDLS-AI-Gate-0.1.0.sha256.tsr</span> <span class="nb">-text</span></span></code></pre>
 <h3>Check a declaration</h3>
 <p class="short">In <code><span class="nb">schema/</span></code>:</p>
-<pre class="cmd"><code><span class="ln">python3 <span class="nb">tdls-gate.py</span> check <span class="nb">--declaration</span> <span class="nb">example-declaration.json</span> <span class="nb">--reading</span> <span class="nb">example-license-reading.json</span></span></code></pre>
+<pre class="cmd"><code><span class="ln">python3 <span class="nb">tdls-gate.py</span> check <span class="nb">--declaration</span> <span class="nb n24">example-declaration.json</span> <span class="nb">--reading</span> <span class="nb n28">example-license-reading.json</span></span></code></pre>
 <p>It prints a line with its version and the schema's, then one line for each check it runs, beginning <code>passes</code> or <code>fails</code>, with the places where the declaration does not meet the schema listed under that check. Then it prints any notices, the count of checks run and failed, and the <span class="nb">SHA-256</span> of the license reading file and of the declaration. The command exits 0 when every check it runs passes, 1 when any fails, and 2 when an input is of the wrong kind or a check cannot run.</p>
 <p class="short">The flags:</p>
 <ul>

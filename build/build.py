@@ -284,7 +284,8 @@ def words(s):
     return re.findall(r"[\w$]+", html.unescape(s).replace(" ", " "))
 
 # M (lettered 2026-12-04): runs of text that hold a hyphen or a slash, wrapped so that print keeps each on one line; an address
-# may break after a slash; no character of the page changes
+# may break after a slash; no character of the page changes. On screen the commands of the schema page keep each such run on
+# one line by the same spans (item 3 of the letter of 2026-12-07).
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 def nb_piece(x):
     return f'<span class="nb">{x}</span>' if re.search(r"-\S|/", x) else x
@@ -933,7 +934,8 @@ def main():
     if len(re.findall(gate_own, gate_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(gate_own, " ", gate_pg))) != words(gate_readme) + words(lic_heading) + words(gate_license):
         die("the schema page's section on the buyer gate differs from the words of the README's section")
     schema_pg += "\n" + gate_pg
-    # R (lettered 2026-12-05): each line of a command block of the schema page is its own span, so print can hang each command
+    # R (lettered 2026-12-05): each line of a command block of the schema page is its own span, so each command can hang, on
+    # paper and, since the letter of 2026-12-07, on screen
     def cmd_lines(m):
         lines = m.group(1).split("\n")
         return '<pre class="cmd"><code>' + "".join(f'<span class="ln">{l}{chr(10) if i < len(lines) - 1 else ""}</span>' for i, l in enumerate(lines)) + "</code></pre>"
@@ -1099,6 +1101,37 @@ def main():
     # M (lettered 2026-12-04): the profile page and the schema page (both copies) carry the print spans
     for f in (out / BP_PATH.strip("/") / "index.html", out / "schema" / "index.html", out / SCHEMA_DIR / "index.html"):
         f.write_text(nobreak(f.read_text()))
+    # 3 (lettered 2026-12-07): in a command of the schema page, a run of 20 to 48 characters carries its length as a class (n20
+    # to n48). On screen a run stays on one line, and one rule of the stylesheet for each length lets a run break where its
+    # block is narrower than the run and its hang, so a line breaks at a space where it can. The screen rules are checked here
+    # as they are written, the hang of two characters among them, and their widths against the stylesheet's own sizes: a
+    # character of IBM Plex Mono at its own size is 0.6 em wide, and the body's letter-spacing applies to it. A run under 20
+    # characters fits every block of 170 px or more. Each word of a command is one run, or plain text with no question mark
+    # inside it, since a browser may break a line after one.
+    MONO_EM = 0.6
+    css_text = (out / "assets" / names["site.css"]).read_text()
+    m_pre = re.search(r"(?m)^pre\{font:400 ([\d.]+)px/", css_text)
+    m_body = re.search(r"(?m)^body\{[^}]*font:400 ([\d.]+)px/[^}]*letter-spacing:(-?[\d.]+)em", css_text)
+    if not m_pre or not m_body: die("the stylesheet no longer states the sizes that the rules for a command's runs follow from")
+    run_ch = MONO_EM * float(m_pre.group(1)) + float(m_body.group(2)) * float(m_body.group(1))
+    run_hang = 2 * MONO_EM * float(m_pre.group(1))
+    run_rules = ("@media screen{pre.cmd{white-space:pre-wrap;container-type:inline-size}pre.cmd code{overflow-wrap:anywhere;line-height:inherit}"
+                 "pre.cmd span.ln{display:block;padding-left:2ch;text-indent:-2ch}pre.cmd .nb{white-space:nowrap}\n"
+                 + "".join(f"@container (width < {n * run_ch + run_hang:.3f}px){{pre.cmd .n{n}{{white-space:pre-wrap}}}}" for n in range(20, 49)) + "}\n")
+    if run_rules not in css_text: die("the stylesheet's screen rules for the commands are not the ones this build's sizes give")
+    def run_length(m):
+        n = len(html.unescape(m.group(1)))
+        if n > 48: die(f"a run of {n} characters in a command of the schema page is longer than the stylesheet's rules reach")
+        return f'<span class="nb n{n}">{m.group(1)}</span>' if n >= 20 else m.group(0)
+    def cmd_runs(b):
+        for line in re.findall(r'<span class="ln">(.*?)</span>(?=<span class="ln">|</code>)', b.group(0), re.S):
+            plain = re.sub(r'(?<!\S)<span class="nb">[^<\s]*</span>(?!\S)', "", line)
+            if "<" in plain or re.search(r"\S\?\S", plain): die("a command of the schema page holds a word that the rules for its runs do not weigh")
+        return re.sub(r'<span class="nb">([^<]*)</span>', run_length, b.group(0))
+    for f in (out / "schema" / "index.html", out / SCHEMA_DIR / "index.html"):
+        doc, n_cmd_pre = re.subn(r'<pre class="cmd">.*?</pre>', cmd_runs, f.read_text(), flags=re.S)
+        if not n_cmd_pre: die("the schema page has no command block to carry the lengths of its runs")
+        f.write_text(doc)
 
     # F (lettered 2026-12-04): /binding-profile/ sends the reader on to the versioned address without script: a refresh in the
     # head, the versioned address as the canonical link, and the profile's title as a plain link. The versioned address is the one cited.
