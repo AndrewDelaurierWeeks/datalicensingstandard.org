@@ -52,6 +52,7 @@ SCHEMA_FILES = {
 PROFILE_COMMIT = "592e0d4d7c8a84dedb1303b4f5f8708e5512b65d"
 BP = "TDLS-AI-Binding-Profile-v1.0"
 BP_PATH = "/binding-profile/v1.0/"
+BP_CHANGED = "2026-12-07"    # the date of the profile's page as this build changes it, in place of CHANGED; the profile itself keeps its date
 BP_SEALED = {
     f"{BP}.md":         "dbd0f0884d5098ee2cea4b821e749dda17bed2ccba252d0984843b6ef5847ca0",
     f"{BP}.sha256":     "320a7d198f24132e417323d26cf7a18b784fc434dfae6a15c88b1477fb355a42",
@@ -970,6 +971,11 @@ def main():
     bp_frag = pandoc(bp_md, "html5")
     bp_frag = re.sub(r'(<col)\s+style="[^"]*"', r"\1", bp_frag)
     bp_frag = dress_tables(bp_frag, "binding-profile")
+    # 2 (lettered 2026-12-06): the nine tables of section 5 carry a class, and the stylesheet sets their first column at weight 600
+    s5a, s5b = bp_frag.index('<h2 id="mappings">'), bp_frag.index('<h2 id="machine-readable-form">')
+    s5, n_s5 = re.subn(r'<div class="tbl">', '<div class="tbl s5">', bp_frag[s5a:s5b])
+    if n_s5 != 9: die("section 5 of the profile no longer holds nine tables")
+    bp_frag = bp_frag[:s5a] + s5 + bp_frag[s5b:]
     # P (lettered 2026-12-04): in section 5's opening prose, "Question 14" and each question number in the ranges link to Part 4
     m5 = re.search(r'(<h2 id="mappings">[^<]*</h2>\s*<p>)(.*?)(</p>)', bp_frag, re.S)
     if not m5 or "<" in m5.group(2) or re.findall(r"\d+", m5.group(2)) != ["15", "24", "15", "17", "18", "19", "20", "21", "24", "14"]:
@@ -1061,7 +1067,7 @@ def main():
         venue_commit=PROFILE_COMMIT, verify_href="#seal", license_html=e(from_bp(bp_md, "Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.")),
         license_rel=False, source_alt=False,
         about=False,      # G (lettered 2026-12-04): the footer's paragraph on the standard is left off this page; the profile's header carries its own capacity line
-        ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=bp_date) + [bp_node, ld_standard(fm), ld_person(fm)]))
+        ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=BP_CHANGED) + [bp_node, ld_standard(fm), ld_person(fm)]))
     # M (lettered 2026-12-04): the profile page and the schema page (both copies) carry the print spans
     for f in (out / BP_PATH.strip("/") / "index.html", out / "schema" / "index.html", out / SCHEMA_DIR / "index.html"):
         f.write_text(nobreak(f.read_text()))
@@ -1236,7 +1242,7 @@ Sitemap: {SITE}/sitemap.xml
     files = [f"/{SRC}", "/TDLS-AI-v0.1.pdf", f"/{SCHEMA_DIR}/tdls-ai-vendor-declaration.schema.json"]
     lastmod = lambda u: SCHEMA_CHANGED if u == "/schema/" else CHANGED if u in ("/", f"/{V}/", BP_PATH) else BUILD_DATE
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                     + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{lastmod(u)}</lastmod></url>\n" for u in pages)
+                                     + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{BP_CHANGED if u == BP_PATH else lastmod(u)}</lastmod></url>\n" for u in pages)
                                      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-11-24</lastmod></url>\n" for u in files)
                                      + f"<url><loc>{SITE}/{BP}.md</loc><lastmod>{bp_date}</lastmod></url>\n" + "</urlset>\n")
     (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)

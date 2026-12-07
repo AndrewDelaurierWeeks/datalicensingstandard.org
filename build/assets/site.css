@@ -383,6 +383,8 @@ main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;fo
 .bplinks{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0 0 22px;font:500 14px/1.5 var(--sans)}
 .bplinks a{color:var(--green)}
 @media (max-width:640px){.bplinks{row-gap:7px}}
+/* The binding profile: the first column of the nine tables of section 5 at weight 600, the weight of strong; on a phone, the first cell of each card. The row rules and every other table stay as they are. */
+.sealed.bp .tbl.s5 td:first-child{font-weight:600}
 /* Four files that share one description (the example declarations): on a phone their cards join into one. */
 @media (max-width:640px){.tbl tr.grp{margin:0;border-top:0;border-bottom:0}.tbl tr.grp.first{margin-top:10px;border-top:1px solid var(--rule)}.tbl tr.grp.last{margin-bottom:10px;border-bottom:1px solid var(--rule)}}
 /* The binding profile on paper: the navigation and the row of in-page links stay off the page; a table of the profile that fits on one page is not split, and the same holds for a block of its text, the block of download commands, the card and the footer; a heading stays with what follows it, and a command with the sentence that leads to it. The seal's table of files is longer than a page, so it breaks between rows: each cell stays whole but the one the four example declarations share. */
