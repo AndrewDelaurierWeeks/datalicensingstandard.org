@@ -135,6 +135,8 @@ col{width:auto!important}
 .files td:first-child{white-space:nowrap}
 /* On a phone, a file name in the binding profile's seal table wraps inside its card. */
 @media (max-width:640px){.bpseal .files td:first-child{white-space:normal}}
+/* The schema page on paper: each row of its tables of files stays whole on one page, and every paragraph has orphans and widows of 2. Chromium still splits a paragraph of three lines two and one, so a paragraph short enough to set in three lines (class "short", set by the build) stays whole, and no paragraph leaves one line alone at the foot or the head of a page. */
+@media print{main:has(> #read-license) .files tr{break-inside:avoid}body:has(main > #read-license) p{orphans:2;widows:2}main:has(> #read-license) p.short{break-inside:avoid}}
 
 /* home: the plate */
 .plate{border:1px solid var(--ink);border-bottom:0;padding:clamp(28px,5vw,64px) clamp(18px,5vw,72px) 56px}

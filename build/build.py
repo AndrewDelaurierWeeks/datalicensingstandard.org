@@ -928,6 +928,15 @@ def main():
     schema_pg, n_cmd = re.subn(r"<pre><code>(.*?)</code></pre>", cmd_lines, schema_pg, flags=re.S)
     if n_cmd != 12 or schema_pg.count('<span class="ln">') != 13: die("the schema page no longer has twelve command blocks holding thirteen commands")
     (out / "schema").mkdir(exist_ok=True)
+    # 4 (lettered 2026-12-06): a paragraph of the schema page of up to 300 characters carries the class "short", and on paper it
+    # stays whole. With orphans and widows of 2, Chromium still splits a paragraph of three lines two and one; a paragraph of
+    # up to 300 characters may set in three lines on Letter or A4, and a longer one sets in four or more, which the rule of 2
+    # splits with two lines or more on each side. The print rules of this page hang on the id read-license.
+    def short_p(m):
+        if len(html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))) > 300: return m.group(0)
+        return "<p" + (m.group(1).replace('class="', 'class="short ', 1) if 'class="' in m.group(1) else ' class="short"' + m.group(1)) + ">" + m.group(2) + "</p>"
+    if schema_pg.count('<h2 id="read-license">') != 1: die("the schema page lost the id its print rules hang on")
+    schema_pg = re.sub(r"<p((?: [a-z]+=\"[^\"]*\")*)>(.*?)</p>", short_p, schema_pg, flags=re.S)
     sdesc = "The machine-readable vendor declaration of The Data Licensing Standard for AI, version 0.1: schema 0.3.0, example, validator and crosswalk."
     for p in ("schema", SCHEMA_DIR):
         stitle = f"The vendor declaration schema 0.3.0 · {fm['short_name']} {V}"
