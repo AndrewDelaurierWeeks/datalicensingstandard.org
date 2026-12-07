@@ -937,7 +937,7 @@ def main():
         return "<p" + (m.group(1).replace('class="', 'class="short ', 1) if 'class="' in m.group(1) else ' class="short"' + m.group(1)) + ">" + m.group(2) + "</p>"
     if schema_pg.count('<h2 id="read-license">') != 1: die("the schema page lost the id its print rules hang on")
     schema_pg = re.sub(r"<p((?: [a-z]+=\"[^\"]*\")*)>(.*?)</p>", short_p, schema_pg, flags=re.S)
-    sdesc = "The machine-readable vendor declaration of The Data Licensing Standard for AI, version 0.1: schema 0.3.0, example, validator and crosswalk."
+    sdesc = "The machine-readable vendor declaration of The Data Licensing Standard for AI, version 0.1: schema 0.3.0, example, validator, crosswalk and the buyer gate 0.1.0."
     for p in ("schema", SCHEMA_DIR):
         stitle = f"The vendor declaration schema 0.3.0 · {fm['short_name']} {V}"
         sg = ld_page(f"{SITE}/schema/", stitle, sdesc, about=SCHEMA_ID, crumbs=[("Home", SITE + "/"), ("Schema", f"{SITE}/schema/")], modified=SCHEMA_CHANGED)
