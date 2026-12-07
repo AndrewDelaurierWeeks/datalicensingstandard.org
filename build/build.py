@@ -519,7 +519,7 @@ def main():
         die("schema/tdls-gate.py served here does not have the SHA-256 the gate's list gives")
     # the venue README's words for these files and for verifying the profile's seal, used as written (checked here)
     readme = (a.venue / "README.md").read_text()
-    for hd in ("## The binding profile\n", "\n## The buyer gate\n", "\n## License\n"):
+    for hd in ("## The binding profile\n", "\n## The buyer gate\n", "\n## License\n", "\n## Cite as\n"):
         if hd not in readme: die(f"the venue README has no heading {hd.strip()!r}")
     bp_readme = readme[readme.index("## The binding profile\n"):readme.index("\n## The buyer gate\n")]
     bp_what = {}
@@ -545,6 +545,12 @@ def main():
     def from_gate(s):
         if s not in gate_readme: die(f"the README's section on the buyer gate does not carry: {s[:60]}")
         return s
+    # 2 (lettered 2026-12-07): the README's section "License", from its heading to "## Cite as": its heading, and its one
+    # sentence on the buyer gate's files, used as written where it opens a paragraph of that section (checked here)
+    lic_readme = readme[readme.index("\n## License\n") + 1:readme.index("\n## Cite as\n")]
+    lic_heading = lic_readme.split("\n", 1)[0].removeprefix("## ")
+    gate_license = "The buyer gate's files under `schema/` are under the same MIT License, which covers the author's own work in them."
+    if "<!--" in lic_readme or not re.search(r"\n\n" + re.escape(gate_license) + r"(?= |\n)", lic_readme): die(f"the README's section \"License\" does not open a paragraph with: {gate_license[:60]}")
 
     md_bytes = (out / SRC).read_bytes(); h = sha(md_bytes)
     md = md_bytes.decode("utf-8")
@@ -839,6 +845,9 @@ def main():
     # carries its line in the gate's list, the list and the token their own values, and the folder of test cases, which stays
     # at the venue, a link to the venue commit. One sentence is the site's own (class "venue-clone"): it says where the
     # commands that need the folder of test cases run. The words "Verify the seal" link to /verify/, which names that root.
+    # 2 (lettered 2026-12-07): the section ends with the README's own heading "License", set as a subheading after "Limits", and
+    # under it the one sentence of the README's section "License" on the buyer gate's files. That section's other sentences
+    # stay at the venue.
     G = from_gate
     gate_blocks = [
         ("h2", G("The buyer gate")),
@@ -897,6 +906,8 @@ def main():
                   "- A manifest hashed with blake3 gives exit 2, because the Python standard library does not compute that hash.\n"
                   "- Where the buyer's file lists no-gap requirements, a gap answer under a path longer than 1,024 characters gives exit 2.\n"
                   "- A declaration near the 8 MiB limit can take about 30 seconds to check, and the output lists every check, so a declaration holding very many gap answers gives a long output.")),
+        ("h3", lic_heading),
+        ("p", gate_license),
     ]
     def gate_row(n):
         if n == "schema/gate-vectors/": href, hx = f"{VENUE}/tree/{GATE_COMMIT}/schema/gate-vectors", None
@@ -916,9 +927,10 @@ def main():
     }
     gate_pg = '<section id="buyer-gate">\n' + "\n".join(gate_html[k](s) for k, s in gate_blocks) + "\n</section>"
     if gate_pg.count('&quot;<a href="/verify/">Verify the seal</a>&quot;') != 1: die("the buyer gate's section does not link the words \"Verify the seal\" once")
-    # the section's words are the README's words in their order, with the site's one sentence and the SHA-256 column added
+    # the section's words are the words of the README's gate section, then the heading "License" and its one sentence on the
+    # gate's files, in their order, with the site's one sentence and the SHA-256 column added
     gate_own = r'<p class="venue-clone">.*?</p>|<th>SHA-256</th>|<td data-label="SHA-256" class="hash">[0-9a-f]{64}</td>'
-    if len(re.findall(gate_own, gate_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(gate_own, " ", gate_pg))) != words(gate_readme):
+    if len(re.findall(gate_own, gate_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(gate_own, " ", gate_pg))) != words(gate_readme) + words(lic_heading) + words(gate_license):
         die("the schema page's section on the buyer gate differs from the words of the README's section")
     schema_pg += "\n" + gate_pg
     # R (lettered 2026-12-05): each line of a command block of the schema page is its own span, so print can hang each command
