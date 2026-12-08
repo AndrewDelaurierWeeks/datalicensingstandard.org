@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.220e02748b.css" integrity="sha384-gF+CFWObxuVzYHCWVNA0YFFiSia0MnqUU5N5MmO4e1ZEwKP9nNFLZ8TJ2s/siBDg">
+<link rel="stylesheet" href="/assets/site.8164076810.css" integrity="sha384-xI6SfMoHKIS6WYOanqhWRb8l0IoK+A3wFOy74pHLfA2ttNpHc2fPRE2BRq10iO2C">
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
@@ -44,7 +44,7 @@
 <a class="skip" href="#main">Skip to the text</a>
 <header class="site">
 <a class="brand" href="/" aria-label="TDLS-AI v0.1, The Data Licensing Standard for AI, home"><span class="mk" aria-hidden="true"></span><span>TDLS-AI v0.1</span></a>
-<nav class="top" aria-label="Site"><a href="/v0.1/">Contents</a><a href="/v0.1/part-4/">Questions</a><a href="/v0.1/part-5/">Scoring</a><a href="/binding-profile/v1.0/"><span class="nw">Binding </span>Profile</a><a href="/schema/">Schema</a><a href="/verify/">Verify</a><a href="/colophon/">Colophon</a><a href="/TDLS-AI-v0.1.pdf" class="pdf">PDF</a></nav>
+<nav class="top" aria-label="Site"><a href="/v0.1/">Contents</a><a href="/v0.1/part-4/">Questions</a><a href="/v0.1/part-5/">Scoring</a><a href="/binding-profile/v1.0/"><span class="nw">Binding </span>Profile</a><a href="/schema/">Schema</a><a href="/verify/">Verify</a><a href="/security-elements/">Security<span class="nw"> elements</span></a><a href="/colophon/">Colophon</a><a href="/TDLS-AI-v0.1.pdf" class="pdf">PDF</a></nav>
 </header>
 <main id="main">
 <p class="kicker">TDLS-AI <span class="v">v0.1</span> Annex B</p>
@@ -110,11 +110,49 @@
 </dl>
 <nav class="pn" aria-label="Sections"><a class="prev" href="/v0.1/annex-a/">Previous: Annex A · The vendor declaration, machine-readable</a><a class="next" href="/v0.1/annex-c/">Next: Annex C · Glossary</a></nav>
 </main>
-<footer class="site"><div class="in">
-<p>Written and published by the author in a personal capacity. No employer or client of the author took part in it, reviewed it, or is bound by it, and no employer of the author has any role in the practice described in Part 6. Reading it forms no engagement and no professional relationship. It is a procurement standard; it contains no legal advice and is no audit, certification or assurance of any result. This document is one author&#x27;s work. No standards body, regulator, court, party or publisher named in it developed, reviewed, approved or endorsed it. Each such name identifies that body&#x27;s own text or record or, in the author&#x27;s credentials, the subject of his work and training.</p>
-<p>Text: Creative Commons Attribution 4.0 International. Schema, example, validator and crosswalk: MIT License. Full terms: <a href="/v0.1/part-7/">Part 7</a>.</p>
-<p>The sealed files are the authority for this text: <a href="/verify/">verify them</a>. Venue: <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard">github.com/AndrewDelaurierWeeks/data-licensing-standard</a>, commit <span class="hash">de671fb</span>.</p>
-<p><a href="/colophon/">Colophon</a> · <a href="/v0.1/part-0/#conflict-disclosure">Conflict disclosure</a></p>
-</div></footer>
+<footer class="om" id="site-footer" aria-label="Site footer and edition record">
+<div class="om-hero"><div class="om-in">
+<div class="om-status"><span>TDLS-AI <span class="v">v0.1</span> &middot; Serial TDLS-AI 0000 0002 A &middot; Public draft for adoption</span>
+<span class="om-seal-pill">RFC&nbsp;3161 Sealed &middot; <time datetime="2026-11-24">2026-11-24</time></span></div>
+<p class="om-line">Requirements, evidence and scoring for AI training data vendors.</p>
+<nav class="om-doors" aria-label="Primary actions">
+<a class="om-door" href="/v0.1/part-4/" aria-labelledby="om-d1t" aria-describedby="om-d1d"><span class="dn" aria-hidden="true">01</span><span class="dt" id="om-d1t">Deploy in procurement<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d1d">Send the 25 questions of Part&nbsp;4 to the vendor with the request for proposal or before contract, and score the answers with Part&nbsp;5. Binding Profile&nbsp;v1.0 gives one way to reference the signed declaration in the license by its hash.</span></a>
+<a class="om-door" href="/schema/" aria-labelledby="om-d2t" aria-describedby="om-d2d"><span class="dn" aria-hidden="true">02</span><span class="dt" id="om-d2t">Validate a declaration<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d2d">Declaration schema&nbsp;0.3.0, validator&nbsp;0.3.1, and crosswalk&nbsp;0.3.1 from four outside specifications into Annex&nbsp;A, MLCommons Croissant&nbsp;1.1 among them.</span></a>
+<a class="om-door" href="/verify/" aria-labelledby="om-d3t" aria-describedby="om-d3d"><span class="dn" aria-hidden="true">03</span><span class="dt" id="om-d3t">Verify the seal<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d3d">Check the PDF and Markdown source independently against DigiCert RFC&nbsp;3161 tokens.</span></a>
+<a class="om-door" href="/TDLS-AI-v0.1.pdf" aria-labelledby="om-d4t" aria-describedby="om-d4d"><span class="dn" aria-hidden="true">04</span><span class="dt" id="om-d4t">Download the PDF<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d4d">Sealed edition v0.1 &middot; 14.8&nbsp;MB &middot; published&nbsp;<span class="nw">2026-11-24</span>.</span></a>
+</nav>
+</div></div>
+<div class="om-in om-body">
+<div class="om-mast">
+<div class="om-id"><span class="mk" aria-hidden="true"></span><div><p class="om-t">The Data Licensing Standard for AI</p><p class="om-au"><strong>Andrew Delaurier Weeks</strong></p></div></div>
+<div class="om-cadence"><span>First quarterly assessment of <span class="nw">training-data</span> diligence</span><a href="/colophon/#next-assessment">Published by <time datetime="2027-02-14">2027-02-14</time> <svg class="ar" viewBox="0 0 6.2 10" width="6.2" height="10" aria-hidden="true" focusable="false"><path d="M0 2H5.8M4.1.2 5.85 2 4.1 3.8" fill="none" stroke="currentColor" stroke-width=".75"/><rect x="0" y="9.25" width="6.2" height=".75" fill="currentColor"/></svg></a></div>
+</div>
+<div class="om-grid">
+<section class="om-reg" aria-labelledby="om-reg-h"><h2 id="om-reg-h"><span class="n" aria-hidden="true">00</span>This edition</h2><dl>
+<div><dt>Edition</dt><dd>TDLS-AI v0.1, public draft for&nbsp;adoption</dd></div>
+<div><dt>Published</dt><dd><time datetime="2026-11-24">2026-11-24</time></dd></div>
+<div><dt>Serial</dt><dd>TDLS-AI 0000 0002 A</dd></div>
+<div><dt>Seal</dt><dd>SHA-256 of the PDF and of the source, each with a DigiCert RFC&nbsp;3161 token: <time datetime="2026-11-24T19:19:59Z">19:19:59&nbsp;UTC</time> for the PDF, <time datetime="2026-11-24T19:21:04Z">19:21:04&nbsp;UTC</time> for the source</dd></div>
+<div><dt>Source SHA-256</dt><dd><code class="om-hash" title="Click to select full Source SHA-256">e2a4c2f89cb919f0757333c8b96200dd389d23674a35e627c2e5e4cc4ae29ea1</code><span class="om-hash-cue" aria-hidden="true">Click hash to select full 64-hex digest</span></dd></div>
+<div><dt>Venue commit</dt><dd><a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard/commit/de671fb7d37a0aff6b5c247635004bf6b41facec"><code>de671fb</code></a></dd></div>
+<div><dt>Next issue</dt><dd><a href="/colophon/#next-assessment">First assessment by 2027-02-14</a></dd></div>
+<div><dt>Verify</dt><dd><a href="/verify/">Check both files against their&nbsp;tokens</a></dd></div>
+</dl></section>
+<div class="om-right">
+<nav class="om-cols" aria-label="Footer navigation">
+<div class="om-col"><h2><span class="n" aria-hidden="true">01</span>The standard</h2><ul><li><a href="/v0.1/">Contents</a></li><li><a href="/v0.1/part-4/">Questions</a></li><li><a href="/v0.1/part-5/">Scoring</a></li><li><a href="/binding-profile/v1.0/">Binding Profile</a></li><li><a href="/schema/">Schema</a></li><li><a href="/TDLS-AI-v0.1.pdf">PDF</a></li></ul></div>
+<div class="om-col"><h2><span class="n" aria-hidden="true">02</span>Seal and disclosures</h2><ul><li><a href="/v0.1/part-0/#conflict-disclosure">Conflict disclosure</a></li><li><a href="/security-elements/">Security elements</a></li><li><a href="/verify/">Verify the seal</a></li><li><a href="/colophon/#about-the-author">Capacity statement</a></li><li><a href="/colophon/">Colophon</a></li></ul></div>
+<div class="om-col"><h2><span class="n" aria-hidden="true">03</span>Sources and terms</h2><ul><li><a rel="license" href="/v0.1/part-7/">License, Part 7</a></li><li><a href="/colophon/#cite-as">Cite as</a></li><li><a href="/TDLS-AI-v0.1.md">Sealed source</a></li><li><a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard">Venue on GitHub</a></li></ul></div>
+</nav>
+<div class="om-auth">
+<p>The sealed files are the authority for this text: <a href="/verify/">verify them</a>. Venue: <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard"><span class="nw">github.com/</span><wbr><span class="nw">AndrewDelaurierWeeks/</span><wbr><span class="nw">data-licensing-standard</span></a>, <span class="nw">commit <span class="hash">de671fb</span></span>.</p>
+<p>Text: <a rel="license" href="/v0.1/part-7/">Creative Commons Attribution 4.0 International</a>. Schema, example, validator and crosswalk: <a rel="license" href="/v0.1/part-7/">MIT License</a>. Full&nbsp;terms: <a href="/v0.1/part-7/">Part&nbsp;7</a>.</p>
+<p class="om-print">Capacity statement: <span class="u">datalicensingstandard.org/colophon/#about-the-author</span>. Conflict disclosure: <span class="u">datalicensingstandard.org/v0.1/part-0/#conflict-disclosure</span>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="om-rail"><div class="om-in"><p class="recl"><span>Andrew Delaurier Weeks</span><span>TDLS-AI 0000 0002 A</span><span>Source SHA-256 e2a4c2f89cb919f0</span><span>CC BY 4.0 (text)</span><span>MIT (schema)</span></p></div></div>
+</footer>
 </body>
 </html>

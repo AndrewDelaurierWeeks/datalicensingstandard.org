@@ -40,8 +40,10 @@ nav.top{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 26px;font:500 12px/
 nav.top a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
 nav.top a:hover,nav.top a[aria-current]{border-bottom-color:var(--green);color:var(--green)}
 nav.top a.pdf{color:var(--green)}
-/* The binding profile in the menu: its full label at 820 px and wider, "Profile" below that, the links closer on phones and on paper, where the menu then holds one line. */
+/* The binding profile and the security elements in the menu: their full labels at 820 px and wider, "Profile" and "Security" below
+   that (his letters of 2026-12-04 and 2026-12-08), the links closer below 820 px, on phones and on paper. */
 @media (max-width:819px){nav.top .nw{display:none}}
+@media (max-width:819px){nav.top{column-gap:18px}}
 @media (max-width:430px){nav.top{column-gap:16px}}
 @media print{nav.top{column-gap:16px}}
 .mk{display:block;background:var(--ink);-webkit-mask:url(mark.svg) center/contain no-repeat;mask:url(mark.svg) center/contain no-repeat}
@@ -220,10 +222,6 @@ col{width:auto!important}
 .qs td:nth-child(3){width:110px}
 .qs td:nth-child(4){width:170px}
 
-footer.site{border-top:1px solid var(--ink);margin-top:20px}
-footer.site .in{max-width:1240px;margin:0 auto;padding:32px 32px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px 56px;font-size:14px;line-height:1.6;color:var(--muted)}
-footer.site p{margin:0 0 10px}
-footer.site strong{color:var(--ink)}
 
 @media (max-width:640px){
   header.site{padding:18px 16px}
@@ -231,7 +229,6 @@ footer.site strong{color:var(--ink)}
   .plate-right{align-items:flex-start;margin-left:0}
   .lic{text-align:left}
   .home section.more h2{font-size:32px}
-  footer.site .in{padding:28px 16px 40px}
 }
 
 /* the colophon, as printed */
@@ -400,7 +397,137 @@ main.rpage .gd .guidance dd.examples .tier:has(> strong.t-a) > strong{order:2;fo
 @media print{
 body:has(.sealed.bp) nav.top,.bplinks{display:none}
 .sealed.bp .tbl,.bpseal .tbl{overflow:visible}
-.sealed.bp .tbl,.sealed.bp pre,.bpseal pre.all,.bpseal td:not([rowspan]),body:has(.sealed.bp) .record,body:has(.sealed.bp) footer.site{break-inside:avoid}
+.sealed.bp .tbl,.sealed.bp pre,.bpseal pre.all,.bpseal td:not([rowspan]),body:has(.sealed.bp) .record,body:has(.sealed.bp) footer.om{break-inside:avoid}
 .sealed.bp h1,.sealed.bp h2,.sealed.bp h3,.bpseal h2{break-after:avoid}
 .bpseal pre{break-before:avoid}
+}
+
+/* The footer: Version Omega, as he pasted it on 2026-12-08, with the changes his letters of that day set. The band (a status row,
+   the standard's line and four doors) is left out on the short pages; the masthead and the register start at the band's left
+   edge, 40 px below it and 44 px above the rail; the four headings sit level, each on one line, where they share a row; on
+   phones and on paper the assessment date follows the register, so "This edition" stays under his name. */
+footer.om{--serif:"EB Garamond",Georgia,serif;margin-top:48px;font:400 15px/1.6 var(--sans);color:var(--ink);background:var(--paper)}
+:where(footer.om) p{margin:0}
+:where(footer.om) ul{list-style:none;margin:0;padding:0}
+:where(footer.om) li{margin:0}
+:where(footer.om) li + li{margin-top:7px}
+:where(footer.om) a{color:inherit;text-decoration:none;overflow-wrap:anywhere}
+:where(footer.om) a:hover{color:var(--green);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+:where(footer.om) a:focus-visible,:where(footer.om) [tabindex="0"]:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.om-in{max-width:1240px;margin:0 auto;padding:0 32px}
+.om-hero{background:var(--ink);color:var(--paper);border-top:3px solid var(--green);padding:40px 0 0}
+.om-hero a:focus-visible{outline-color:var(--paper);outline-offset:4px}
+.om-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;padding-bottom:18px;border-bottom:1px solid var(--muted);font:500 11.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rule)}
+.om-status .v{text-transform:none}
+.om-seal-pill{color:var(--paper)}
+.om-line{margin-top:24px;font:500 clamp(26px,3.2vw,40px)/1.12 var(--serif);letter-spacing:-.01em;max-width:24em;color:var(--paper);text-wrap:balance}
+.om-doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:32px;border-top:1px solid var(--muted)}
+.om-door{display:grid;align-content:start;gap:6px;padding:22px 24px 28px 0;color:var(--paper);border-top:2px solid transparent;margin-top:-1px;transition:border-color .15s ease}
+.om-door + .om-door{padding-left:24px;border-left:1px solid var(--muted)}
+.om-door .dn{font:500 11px/1.2 var(--mono);letter-spacing:.14em;color:var(--rule)}
+.om-door .dt{font:500 22px/1.18 var(--serif);color:var(--paper);display:inline-flex;align-items:baseline;gap:8px}
+.om-door .dd{font-size:13.5px;line-height:1.5;color:var(--rule);text-wrap:pretty}
+.om-door .nw{white-space:nowrap}
+.om-hero a.om-door:hover{color:var(--paper);text-decoration:none;border-top-color:var(--paper)}
+.om-hero a.om-door:hover .dt{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+/* the arrow: an inline SVG drawn in the colour of its text */
+.ar{display:inline-block;flex:none;overflow:visible}
+.om-door .dt .ar{width:8px;height:4.8px;position:relative;top:-1.4px}
+.om-cadence .ar{width:6.2px;height:10px;vertical-align:-4px}
+footer.om.om--compact{border-top:3px solid var(--green)}
+footer.om.om--compact .om-hero{display:none}
+.om-body{padding-top:40px;padding-bottom:44px}
+.om-mast{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:16px 32px;padding-bottom:20px;margin-bottom:36px;border-bottom:2px solid var(--ink);position:relative}
+.om-mast::after{content:"";position:absolute;left:0;right:0;bottom:-6px;border-bottom:1px solid var(--ink)}
+.om-id{display:flex;align-items:center;gap:16px}
+.om-id .mk{width:46px;height:46px;flex:none}
+.om-t{font:500 clamp(23px,2.4vw,30px)/1.1 var(--serif);letter-spacing:-.008em;color:var(--ink)}
+.om-au{margin-top:4px;font-size:14px;color:var(--muted)}
+.om-au strong{color:var(--ink);font-weight:600}
+.om-cadence{min-width:0;text-align:right;font:500 11.5px/1.55 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.om-cadence a{display:block;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.om-cadence a:hover{color:var(--ink)}
+.om-cadence .nw{white-space:nowrap}
+.om-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:stretch}
+footer.om h2{display:block;font:500 11.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--rule)}
+footer.om h2 .n{display:inline-block;margin-right:8px;color:var(--green);letter-spacing:.06em}
+.om-reg{background:var(--code);border-top:2px solid var(--ink);padding:20px 22px 14px}
+.om-reg dl{margin:0}
+.om-reg dl > div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule)}
+.om-reg dl > div:first-child{padding-top:0}
+.om-reg dl > div:last-child{border-bottom:0;padding-bottom:0}
+.om-reg dt{font:500 11px/1.7 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.om-reg dd{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.om-reg dd a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.om-reg dd a:hover{color:var(--ink)}
+.om-hash{display:block;font:400 11.5px/1.55 var(--mono);color:var(--black);word-break:break-all;-webkit-user-select:all;user-select:all;cursor:copy;padding:3px 6px;margin:-3px -6px;border-radius:2px}
+.om-hash:hover{background:var(--paper)}
+.om-hash-cue{display:block;margin-top:3px;font:400 10.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* the register's heading sits 22 px down its panel (a 2 px rule, 20 px of padding); the three groups start as low */
+.om-right{display:grid;grid-template-rows:auto 1fr;gap:32px;padding-top:22px}
+.om-cols{display:grid;grid-template-columns:repeat(3,minmax(max-content,1fr));gap:0 24px}
+.om-cols h2{white-space:nowrap}
+.om-col{padding-left:18px;border-left:1px solid var(--rule)}
+.om-col:first-child{padding-left:0;border-left:0}
+.om-col a{font-size:14.5px}
+.om-auth{align-self:end;padding-top:18px;border-top:1px solid var(--rule);display:grid;gap:8px;font-size:13px;line-height:1.58;color:var(--muted)}
+.om-auth a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--rule)}
+.om-auth a:hover{color:var(--green);text-decoration-color:var(--green)}
+.om-auth .hash{font:400 12px/1 var(--mono)}
+.om-auth .nw{white-space:nowrap}
+.om-print{display:none}
+.om-rail{background:var(--ink);color:var(--rule);padding:14px 0}
+.om-rail .recl{font:400 11.5px/1.6 var(--mono);letter-spacing:.04em;display:flex;flex-wrap:wrap;gap:4px 0;margin:0}
+.om-rail .recl span{white-space:nowrap}
+.om-rail .recl span + span::before{content:"\00B7";content:"\00B7" / "";margin:0 .75em;color:var(--muted)}
+/* the three groups need 603 px at their natural widths: the register stays beside them from 1164 px (a 17 px scrollbar counted) */
+@media (max-width:1163px){.om-grid{grid-template-columns:1fr;gap:36px}.om-right{padding-top:0}}
+@media (max-width:980px){
+  .om-doors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .om-door{padding:20px 20px 24px 0}
+  .om-door:nth-child(odd){padding-left:0;border-left:0}
+  .om-door:nth-child(even){padding-left:20px;border-left:1px solid var(--muted)}
+  .om-door:nth-child(n+3){border-top:1px solid var(--muted);margin-top:0}
+}
+@media (max-width:760px){
+  .om-in{padding-left:16px;padding-right:16px}
+  .om-hero{padding-top:32px}
+  .om-doors{grid-template-columns:1fr}
+  .om-door,.om-door:nth-child(even){padding:16px 0 18px;border-left:0;border-top:1px solid var(--muted);margin-top:0}
+  .om-door:first-child{border-top:0}
+  .om-cols{grid-template-columns:1fr;gap:24px}
+  .om-col{padding-left:0;border-left:0}
+  .om-cols ul{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  .om-cols li + li{margin-top:0}
+  .om-reg dl > div{grid-template-columns:1fr;gap:2px}
+  .om-rail .recl{display:grid;gap:2px}
+  .om-rail .recl span + span::before{display:none}
+}
+@media (max-width:360px){.om-cols ul{grid-template-columns:1fr}}
+/* on phones and on paper: his name, the register, then the assessment date, then the rest */
+@media (max-width:760px), print{
+  .om-body{display:flex;flex-direction:column}
+  .om-mast,.om-grid{display:contents}
+  .om-mast::after{display:none}
+  .om-id{order:1;padding-bottom:20px;margin-bottom:36px;border-bottom:2px solid var(--ink);position:relative}
+  .om-id::after{content:"";position:absolute;left:0;right:0;bottom:-6px;border-bottom:1px solid var(--ink)}
+  .om-reg{order:2}
+  .om-cadence{order:3;margin-top:36px;text-align:left}
+  .om-right{order:4;margin-top:36px;padding-top:0}
+}
+@media print{
+  footer.om{margin-top:24pt;break-inside:avoid;background:var(--paper);color:var(--black);border-top:0!important}
+  .om-hero,.om-cols,.om-hash-cue,.om-id .mk{display:none!important}
+  .om-in{padding-left:16px;padding-right:16px}
+  .om-id{padding-bottom:8pt;margin-bottom:12pt;border-bottom:1.5pt solid var(--black)}
+  .om-id::after{display:none}
+  .om-cadence{margin-top:10pt}
+  .om-right{margin-top:10pt;gap:0}
+  .om-reg{background:transparent;border:1pt solid var(--black);padding:10pt 12pt}
+  .om-reg dl > div{padding:3pt 0;border-bottom-color:var(--rule)}
+  .om-auth{border-top:0;padding-top:0;font-size:9pt;color:var(--lead)}
+  .om-print{display:block}
+  .om-print .u{font:400 8pt/1.4 var(--mono);white-space:nowrap}
+  .om-rail{background:transparent;color:var(--black);border-top:1pt solid var(--black);padding:6pt 0 0}
+  .om-rail .recl span + span::before{color:var(--black)}
 }

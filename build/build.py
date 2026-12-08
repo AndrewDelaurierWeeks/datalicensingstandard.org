@@ -10,7 +10,7 @@ SHA-256 pinned below; the build stops on any difference.
 Each Part, Requirement and Annex gets a page at https://datalicensingstandard.org/v0.1/<id>/ whose sealed block
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
 the Markdown copies put together give back the sealed source byte for byte, and that the words of every page's
-sealed block equal the words of its section. Needs Python 3.12 or later, pandoc 3 and pdftotext."""
+sealed block equal the words of its section. Needs Python 3.12 or later, pandoc 3, pdftotext and openssl."""
 import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -378,7 +378,8 @@ def glossary(text):
 
 # ------------------------------------------------------------------ the page frame
 NAV = [(f"/{V}/", "Contents"), (f"/{V}/part-4/", "Questions"), (f"/{V}/part-5/", "Scoring"), (BP_PATH, '<span class="nw">Binding </span>Profile'),
-       ("/schema/", "Schema"), ("/verify/", "Verify"), ("/colophon/", "Colophon"), ("/TDLS-AI-v0.1.pdf", "PDF")]
+       ("/schema/", "Schema"), ("/verify/", "Verify"), ("/security-elements/", 'Security<span class="nw"> elements</span>'),   # 2 (lettered 2026-12-08)
+       ("/colophon/", "Colophon"), ("/TDLS-AI-v0.1.pdf", "PDF")]
 HERO_SCRIPT = ""          # set in main(): the home page's one script, served from this site, with its integrity hash
 CSS_LINK = ""             # set in main(): the stylesheet, with its integrity hash
 # The page's own security policy, as a meta tag, since GitHub Pages lets a site set no headers: everything from this
@@ -404,8 +405,102 @@ FONTS_PRELOAD = ("inter-latin-400-normal", "ibm-plex-mono-latin-500-normal", "eb
 def jsonld(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
 
+# ------------------------------------------------------------------ the footer
+# Version Omega, corrected (his letters of 2026-12-08): the footer he pasted that day, with its look kept, and only the changes
+# he lettered. Every value it restates is read by this build from its file (FOOT, set in main()).
+FOOT = {}
+# The short pages, where the footer leaves out its band: the colophon, the verify page, the security elements page and the 404 page.
+COMPACT = {"/colophon/", "/verify/", "/security-elements/", "/404.html"}
+# The arrow, drawn in the colour of the text it follows (his letter of 2026-12-08: inline SVG, in place of the character).
+# The arrow ink of the pasted glyph is 8 by 4.8 px at the doors' 15 px, standing on the baseline; the masthead's link carries a
+# smaller one (11.5 px), with its own length of the link's underline, so the underline runs on under the arrow as it did.
+ARROW = ('<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false">'
+         '<path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg>')
+ARROW_LINK = ('<svg class="ar" viewBox="0 0 6.2 10" width="6.2" height="10" aria-hidden="true" focusable="false">'
+              '<path d="M0 2H5.8M4.1.2 5.85 2 4.1 3.8" fill="none" stroke="currentColor" stroke-width=".75"/>'
+              '<rect x="0" y="9.25" width="6.2" height=".75" fill="currentColor"/></svg>')
+NUMBER = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+NEXT_TXT = ("The first quarterly assessment of training-data diligence is published by 2027-02-14; its sections and method are fixed "
+            "and sealed before the first issue.")      # the colophon's entry 04, checked against page 3 of the sealed PDF below
+
+def assessment_open(today, due):
+    """The build stop (his letter of 2026-12-08, "As lettered, with a build stop"): the footer's masthead line and its "Next issue"
+    row say the first quarterly assessment is published by a date, which they read from the colophon's entry 04 (NEXT_TXT). A build
+    runs on that date and before it, and stops after it, the date read in UTC. The colophon's sentence is sealed (page 3 of the PDF)
+    and stays; after the date, the footer's two lines need new words, lettered, read from a source of their own."""
+    return today <= due
+
+def token(path):
+    """An RFC 3161 token's date and time in UTC, and the organization of its signing certificate, as openssl reads them."""
+    try:
+        t = subprocess.run(["openssl", "ts", "-reply", "-in", str(path), "-text"], capture_output=True, check=True).stdout.decode("utf-8")
+        der = subprocess.run(["openssl", "ts", "-reply", "-in", str(path), "-token_out"], capture_output=True, check=True).stdout
+        certs = subprocess.run(["openssl", "pkcs7", "-inform", "DER", "-print_certs", "-noout"], input=der, capture_output=True, check=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError): die("openssl is needed to read the time-stamp tokens")
+    m = re.search(r"(?m)^Time stamp: (\w{3}) +(\d+) (\d\d:\d\d:\d\d) (\d{4}) GMT$", t)
+    o = re.search(r'(?m)^subject=C ?= ?US, ?O ?= ?"?([^",]+)', certs)
+    if not (m and o): die(f"{path.name}: no time or no signer in the token")
+    month = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split().index(m.group(1)) + 1
+    return f"{m.group(4)}-{month:02d}-{int(m.group(2)):02d}", m.group(3), o.group(1)
+
+def footer(*, venue_commit, verify_href, license_html, license_rel, compact, edition="This edition"):
+    F = FOOT
+    rl = ' rel="license"' if license_rel else ""
+    door = lambda i, href, title, text: (
+        f'<a class="om-door" href="{href}" aria-labelledby="om-d{i}t" aria-describedby="om-d{i}d"><span class="dn" aria-hidden="true">0{i}</span>'
+        f'<span class="dt" id="om-d{i}t">{title}{ARROW}</span><span class="dd" id="om-d{i}d">{text}</span></a>')
+    row = lambda dt, dd: f"<div><dt>{dt}</dt><dd>{dd}</dd></div>"
+    col = lambda n, head, links: (f'<div class="om-col"><h2><span class="n" aria-hidden="true">0{n}</span>{head}</h2><ul>'
+                                  + "".join(f"<li><a{r} href=\"{h}\">{t}</a></li>" for t, h, r in links) + "</ul></div>")
+    lic = license_html or (F["license"].replace(F["cc"], f'<a{rl} href="/{V}/part-7/">{F["cc"]}</a>').replace(F["mit"], f'<a{rl} href="/{V}/part-7/">{F["mit"]}</a>')
+                           + f' Full&nbsp;terms: <a href="/{V}/part-7/">Part&nbsp;7</a>.')
+    return f"""<footer class="{"om om--compact" if compact else "om"}" id="site-footer" aria-label="Site footer and edition record">
+<div class="om-hero"><div class="om-in">
+<div class="om-status"><span>{F["short"]} <span class="v">{V}</span> &middot; Serial {F["serial"]} &middot; {F["draft"][:1].upper()}{F["draft"][1:]}</span>
+<span class="om-seal-pill">RFC&nbsp;3161 Sealed &middot; <time datetime="{F["sealed"]}">{F["sealed"]}</time></span></div>
+<p class="om-line">{F["line"]}</p>
+<nav class="om-doors" aria-label="Primary actions">
+{door(1, f"/{V}/part-4/", "Deploy in procurement", f'Send the {F["questions"]} questions of Part&nbsp;4 to the vendor with the request for proposal or before contract, and score the answers with Part&nbsp;5. Binding Profile&nbsp;v{F["profile"]} gives one way to reference the signed declaration in the license by its hash.')}
+{door(2, "/schema/", "Validate a declaration", f'Declaration schema&nbsp;{F["schema"]}, validator&nbsp;{F["validator"]}, and crosswalk&nbsp;{F["crosswalk"]} from {F["specs"]} outside specifications into Annex&nbsp;A, MLCommons Croissant&nbsp;{F["croissant"]} among them.')}
+{door(3, "/verify/", "Verify the seal", f'Check the PDF and Markdown source independently against {F["tsa"]} RFC&nbsp;3161 tokens.')}
+{door(4, "/TDLS-AI-v0.1.pdf", "Download the PDF", f'Sealed edition {V} &middot; {F["mb"]}&nbsp;MB &middot; published&nbsp;<span class="nw">{F["date"]}</span>.')}
+</nav>
+</div></div>
+<div class="om-in om-body">
+<div class="om-mast">
+<div class="om-id"><span class="mk" aria-hidden="true"></span><div><p class="om-t">{F["title"]}</p><p class="om-au"><strong>{F["author"]}</strong></p></div></div>
+<div class="om-cadence"><span>{F["next_what"].replace("training-data", "<span class=\"nw\">training-data</span>")}</span><a href="/colophon/#next-assessment">Published by <time datetime="{F["next"]}">{F["next"]}</time> {ARROW_LINK}</a></div>
+</div>
+<div class="om-grid">
+<section class="om-reg" aria-labelledby="om-reg-h"><h2 id="om-reg-h"><span class="n" aria-hidden="true">00</span>{edition}</h2><dl>
+{row("Edition", f'{F["short"]} {V}, {F["draft"].rsplit(" ", 1)[0]}&nbsp;{F["draft"].rsplit(" ", 1)[1]}')}
+{row("Published", f'<time datetime="{F["date"]}">{F["date"]}</time>')}
+{row("Serial", F["serial"])}
+{row("Seal", f'SHA-256 of the PDF and of the source, each with a {F["tsa"]} RFC&nbsp;3161 token: <time datetime="{F["date"]}T{F["pdf_t"]}Z">{F["pdf_t"]}&nbsp;UTC</time> for the PDF, <time datetime="{F["date"]}T{F["src_t"]}Z">{F["src_t"]}&nbsp;UTC</time> for the source')}
+{row("Source SHA-256", f'<code class="om-hash" title="Click to select full Source SHA-256">{F["sha"]}</code><span class="om-hash-cue" aria-hidden="true">Click hash to select full 64-hex digest</span>')}
+{row("Venue commit", f'<a href="{VENUE}/commit/{VENUE_COMMIT}"><code>{VENUE_COMMIT[:7]}</code></a>')}
+{row("Next issue", f'<a href="/colophon/#next-assessment">First assessment by {F["next"]}</a>')}
+{row("Verify", '<a href="/verify/">Check both files against their&nbsp;tokens</a>')}
+</dl></section>
+<div class="om-right">
+<nav class="om-cols" aria-label="Footer navigation">
+{col(1, "The standard", [("Contents", f"/{V}/", ""), ("Questions", f"/{V}/part-4/", ""), ("Scoring", f"/{V}/part-5/", ""), ("Binding Profile", BP_PATH, ""), ("Schema", "/schema/", ""), ("PDF", "/TDLS-AI-v0.1.pdf", "")])}
+{col(2, "Seal and disclosures", [("Conflict disclosure", f"/{V}/part-0/#conflict-disclosure", ""), ("Security elements", "/security-elements/", ""), ("Verify the seal", "/verify/", ""), ("Capacity statement", "/colophon/#about-the-author", ""), ("Colophon", "/colophon/", "")])}
+{col(3, "Sources and terms", [("License, Part 7", f"/{V}/part-7/", rl), ("Cite as", "/colophon/#cite-as", ""), ("Sealed source", f"/{SRC}", ""), ("Venue on GitHub", VENUE, "")])}
+</nav>
+<div class="om-auth">
+<p>The sealed files are the authority for this text: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}"><span class="nw">github.com/</span><wbr><span class="nw">AndrewDelaurierWeeks/</span><wbr><span class="nw">data-licensing-standard</span></a>, <span class="nw">commit <span class="hash">{venue_commit[:7]}</span></span>.</p>
+<p>{lic}</p>
+<p class="om-print">Capacity statement: <span class="u">{SITE.removeprefix("https://")}/colophon/#about-the-author</span>. Conflict disclosure: <span class="u">{SITE.removeprefix("https://")}/{V}/part-0/#conflict-disclosure</span>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="om-rail"><div class="om-in"><p class="recl"><span>{F["author"]}</span><span>{F["serial"]}</span><span>Source SHA-256 {F["sha"][:16]}</span><span>CC BY 4.0 (text)</span><span>MIT (schema)</span></p></div></div>
+</footer>"""
+
 def page(*, title, desc, path, body, current=None, wide=False, req=False, home=False, fm, ld=None, md=None, md_title="This section as sealed",
-         venue_commit=VENUE_COMMIT, verify_href="/verify/", license_html=None, license_rel=True, source_alt=True, about=True, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
+         venue_commit=VENUE_COMMIT, verify_href="/verify/", license_html=None, license_rel=True, source_alt=True, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
     nav = "".join(f'<a href="{u}"{" class=\"pdf\"" if t == "PDF" else ""}{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     canon = f"{SITE}{path}"
     cls = ' class="home"' if home else (' class="wide"' if wide else (' class="rpage"' if req else ""))
@@ -451,11 +546,8 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 <main id="main"{cls}>
 {body}
 </main>
-<footer class="site"><div class="in">
-{f'<p>{e(fm["capacity"])} {ONE_AUTHOR_HTML}</p>{chr(10)}' if about else ""}<p>{license_html or f'{e(fm["license"])} Full terms: <a href="/{V}/part-7/">Part 7</a>.'}</p>
-<p>The sealed files are the authority for this text: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}">{VENUE.replace("https://", "")}</a>, commit <span class="hash">{venue_commit[:7]}</span>.</p>
-<p><a href="/colophon/"{' aria-current="page"' if path == "/colophon/" else ""}>Colophon</a> · <a href="/{V}/part-0/#conflict-disclosure">Conflict disclosure</a></p>
-</div></footer>
+{footer(venue_commit=venue_commit, verify_href=verify_href, license_html=license_html, license_rel=license_rel, compact=path in COMPACT,
+        edition="This edition of the standard" if path == BP_PATH else "This edition")}
 </body>
 </html>
 """
@@ -463,11 +555,10 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 CONFLICT_TEXT = ""        # set in main(): Part 0's conflict disclosure, as sealed, in plain text
 ONE_AUTHOR = ""           # set in main(): Part 0's sentence on whose work this is, plain
 SITE_NAME = ("", "")      # set in main(): the site's name and short name
-ONE_AUTHOR_HTML = ""      # set in main(): Part 0's sentence on whose work this is, as sealed
 
 # ------------------------------------------------------------------ build
 def main():
-    global CONFLICT_TEXT, ONE_AUTHOR_HTML, ONE_AUTHOR, SITE_NAME, HERO_SCRIPT, CSS_LINK, OG
+    global CONFLICT_TEXT, ONE_AUTHOR, SITE_NAME, HERO_SCRIPT, CSS_LINK, OG
     ap = argparse.ArgumentParser()
     ap.add_argument("--venue", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
@@ -562,8 +653,52 @@ def main():
     one_author = re.search(r"(?m)^This document is one author's work\. .+$", part0)
     if not one_author: die("Part 0 has no sentence on whose work this is")
     ONE_AUTHOR = one_author.group(0)
-    ONE_AUTHOR_HTML = e(ONE_AUTHOR)
     SITE_NAME = (fm["title_display"], f"{fm['short_name']} {V}")
+    # the footer's values, each read from its file (his letters of 2026-12-08)
+    titles = {i: t for i, k, n, t, _ in secs}
+    if "questionnaire" not in titles["part-4"].lower() or "scoring" not in titles["part-5"].lower(): die("Part 4 is not the questionnaire or Part 5 is not the scoring sheet")
+    qnums = [int(n) for n in re.findall(r"(?m)^\| (\d+) \|", next(t for i, *_, t in secs if i == "part-4"))]
+    if qnums != list(range(1, len(qnums) + 1)): die("Part 4's questions are not numbered 1 to n")
+    pdf_d, pdf_t, pdf_tsa = token(out / "TDLS-AI-v0.1.tsr")
+    src_d, src_t, src_tsa = token(out / "TDLS-AI-v0.1.md.tsr")
+    if not pdf_d == src_d == fm["date"] or pdf_tsa != src_tsa: die("the two tokens differ in date or signer, or their date is not the front matter's")
+    xw_name = max((n for n in SCHEMA_FILES if re.fullmatch(r"crosswalk-\d+\.\d+\.\d+\.json", n)), key=lambda n: tuple(map(int, n[10:-5].split("."))))
+    xw = json.loads((out / SCHEMA_DIR / xw_name).read_text())
+    if xw["crosswalk_version"] != xw_name[10:-5]: die(f"{xw_name} names another version inside")
+    if not xw["direction"].startswith("outside field into Annex A"): die("the crosswalk does not map from the outside field into Annex A")
+    cro = [s for s in xw["specifications"] if s["publisher"].startswith("MLCommons") and s["title"].startswith("Croissant")]
+    if len(cro) != 1: die("the crosswalk does not name MLCommons Croissant once")
+    bp_ver = re.search(r"(?m)^Version (\d+\.\d+) \(v(\d+\.\d+)\), ", (out / f"{BP}.md").read_text())
+    if not bp_ver or bp_ver.group(1) != bp_ver.group(2) or f"/v{bp_ver.group(1)}/" not in BP_PATH: die("the profile's version line does not match its address")
+    try:
+        p3_early = subprocess.run(["pdftotext", "-raw", "-f", "3", "-l", "3", str(a.venue / "TDLS-AI-v0.1.pdf"), "-"], capture_output=True, check=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError): die("pdftotext (poppler) is needed to read page 3 of the sealed PDF")
+    if " ".join(NEXT_TXT.split()) not in " ".join(p3_early.split()): die("page 3 of the sealed PDF does not carry the next assessment as the build has it")
+    nxt = re.fullmatch(r"The (first quarterly assessment of training-data diligence) is published by (\d{4}-\d\d-\d\d);.*", NEXT_TXT)
+    if not nxt: die("the next assessment's sentence is not in the expected form")
+    # the stop's cases (DR-5): two days on each side of the date and the date itself
+    d0 = datetime.date.fromisoformat(nxt.group(2))
+    if [assessment_open(d0 + datetime.timedelta(days=k), d0) for k in (-2, -1, 0, 1, 2)] != [True, True, True, False, False]:
+        die("the build stop's own cases fail")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    if not assessment_open(today, datetime.date.fromisoformat(nxt.group(2))):
+        die(f"the date in UTC is {today}, after {nxt.group(2)}, the date by which the footer's masthead line and its Next issue row say the "
+            "first quarterly assessment is published. The colophon's entry 04 is sealed and stays; give those two footer lines new words, "
+            "lettered, from a source of their own in place of NEXT_TXT, then build")
+    draft = re.fullmatch(r"Version \d+\.\d+ \((v\d+\.\d+)\), (.+)", fm["version"])
+    if not draft or draft.group(1) != V: die("the front matter's version is not in the expected form")
+    cc, mit = "Creative Commons Attribution 4.0 International", "MIT License"
+    if fm["license"].count(cc) != 1 or fm["license"].count(mit) != 1: die("the front matter's license does not name CC BY 4.0 and MIT once each")
+    FOOT.update(short=e(fm["short_name"]), serial=e(fm["serial"]), draft=e(draft.group(2)), date=fm["date"], sealed=pdf_d,
+                line=e(fm["subtitle"].rstrip(".")) + ".", title=e(fm["title_display"]), author=e(fm["author"]), sha=h,
+                questions=len(qnums), profile=bp_ver.group(1), tsa=e(pdf_tsa), pdf_t=pdf_t, src_t=src_t,
+                schema=re.search(r"/schema/(\d+\.\d+\.\d+)/", sid_in_schema).group(1),
+                validator=re.search(r'(?m)^TOOL_VERSION = "([0-9.]+)"$', (out / SCHEMA_DIR / "validate.py").read_text()).group(1),
+                crosswalk=xw["crosswalk_version"], specs=NUMBER[len(xw["specifications"])],
+                croissant=re.fullmatch(r"Version (\d+\.\d+)", cro[0]["stage"]).group(1),
+                mb=f'{(out / "TDLS-AI-v0.1.pdf").stat().st_size / 1e6:.1f}',
+                next_what=nxt.group(1)[:1].upper() + nxt.group(1)[1:], next=nxt.group(2),
+                license=e(fm["license"]), cc=cc, mit=mit)
 
     # 2. assets
     (out / "assets").mkdir()
@@ -989,6 +1124,8 @@ def main():
 <p>The same files, with the same SHA-256 values, are published at the venue: <a href="{VENUE}">{VENUE.replace("https://", "")}</a>, commit <span class="hash">{VENUE_COMMIT}</span>.</p>"""
     (out / "verify").mkdir()
     vtitle, vdesc = f"Verify the seal · {fm['short_name']} {V}", "Check the SHA-256 values and the RFC 3161 time-stamp tokens of The Data Licensing Standard for AI, version 0.1."
+    if f"on {FOOT['date']}, at {FOOT['pdf_t']} UTC for the PDF and at {FOOT['src_t']} UTC for the source text" not in verify or f"by {FOOT['tsa']}'s time-stamp authority" not in verify:
+        die("the verify page's token times or issuer differ from the tokens")
     (out / "verify" / "index.html").write_text(page(title=vtitle, desc=vdesc, path="/verify/", body=verify, current="/verify/", wide=True, fm=fm,
                                                     ld=ld_page(f"{SITE}/verify/", vtitle, vdesc, crumbs=[("Home", SITE + "/"), ("Verify the seal", f"{SITE}/verify/")]) + [ld_standard(fm), ld_person(fm)]))
 
@@ -1099,8 +1236,7 @@ def main():
     (out / BP_PATH.strip("/") / "index.html").write_text(page(
         title=bp_title, desc=bp_desc, path=BP_PATH, current=BP_PATH, body=bp_body, wide=True, fm=fm, md=f"/{BP}.md", md_title="The profile as sealed",
         venue_commit=PROFILE_COMMIT, verify_href="#seal", license_html=e(from_bp(bp_md, "Text under Creative Commons Attribution 4.0 International. The Specifications Pin may be copied into any agreement without attribution.")),
-        license_rel=False, source_alt=False,
-        about=False,      # G (lettered 2026-12-04): the footer's paragraph on the standard is left off this page; the profile's header carries its own capacity line
+        license_rel=False, source_alt=False,     # G (lettered 2026-12-04) left the footer's paragraph on the standard off this page; since his letters of 2026-12-08 no footer carries it
         ld=ld_page(bp_url, bp_title, bp_desc, about=bp_url + "#profile", crumbs=[("Home", SITE + "/"), (bp_title, bp_url)], modified=BP_CHANGED) + [bp_node, ld_standard(fm), ld_person(fm)]))
     # M (lettered 2026-12-04): the profile page and the schema page (both copies) carry the print spans
     for f in (out / BP_PATH.strip("/") / "index.html", out / "schema" / "index.html", out / SCHEMA_DIR / "index.html"):
@@ -1164,7 +1300,7 @@ def main():
     colophon = [("this-edition", "01", "This edition"), ("about-the-author", "02", "About the author"), ("seal", "03", "Seal"),
                 ("next-assessment", "04", "Next assessment"), ("cite-as", "05", "Cite as")]
     seal_txt = "At publication, the SHA-256 of the published PDF and the SHA-256 of the Markdown source are time-stamped under RFC 3161. The tokens, both hashes and the verification command are published beside this document. A reader verifies the seal without trusting the author."
-    next_txt = "The first quarterly assessment of training-data diligence is published by 2027-02-14; its sections and method are fixed and sealed before the first issue."
+    next_txt = NEXT_TXT
     cite_txt = "Weeks, A. D. (2026). The Data Licensing Standard for AI (TDLS-AI) v0.1. Sealed on the date in the published time-stamp token. The schema (Annex A) is cited by its $id and version."
     hash_txt = "The build script reads the parameters of the engraved elements on the cover and of the band and thread from this hash; a changed text changes them."
     try:
@@ -1238,7 +1374,7 @@ def main():
 <div class="mpf"><div class="mpi p4">{p4_body}</div></div>"""
     (out / "security-elements").mkdir()
     stitle = f"The security elements, and what each one does · {fm['short_name']} {V}"
-    (out / "security-elements" / "index.html").write_text(page(title=stitle, desc=p4_lead, path="/security-elements/", body=sec4, wide=True, fm=fm,
+    (out / "security-elements" / "index.html").write_text(page(title=stitle, desc=p4_lead, path="/security-elements/", body=sec4, current="/security-elements/", wide=True, fm=fm,
                                                                ld=ld_page(f"{SITE}/security-elements/", stitle, p4_lead,
                                                                           crumbs=[("Home", SITE + "/"), ("The security elements", f"{SITE}/security-elements/")]) + [ld_standard(fm), ld_person(fm)]))
 
