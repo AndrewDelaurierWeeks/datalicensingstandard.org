@@ -516,7 +516,12 @@ footer.om h2 .n{display:inline-block;margin-right:8px;color:var(--green);letter-
   .om-right{order:4;margin-top:36px;padding-top:0}
 }
 @media print{
+  /* on paper the footer stays whole where it fits on one page (his letter of 2026-12-09, "Whole where it fits"); where it is
+     taller than the page area it breaks with the title and his name kept together and with the register, and the register
+     and the rail each kept whole */
   footer.om{margin-top:24pt;break-inside:avoid;background:var(--paper);color:var(--black);border-top:0!important}
+  .om-id{break-inside:avoid;break-after:avoid}
+  .om-reg,.om-rail{break-inside:avoid}
   .om-hero,.om-cols,.om-hash-cue,.om-id .mk{display:none!important}
   .om-in{padding-left:16px;padding-right:16px}
   .om-id{padding-bottom:8pt;margin-bottom:12pt;border-bottom:1.5pt solid var(--black)}
@@ -531,3 +536,6 @@ footer.om h2 .n{display:inline-block;margin-right:8px;color:var(--green);letter-
   .om-rail{background:transparent;color:var(--black);border-top:1pt solid var(--black);padding:6pt 0 0}
   .om-rail .recl span + span::before{color:var(--black)}
 }
+/* on a page area under 640 px tall (A5 with 1 in margins) the footer, 1,000 px or more, can never fit: it flows from where it starts,
+   so no sheet is left holding only the space above it */
+@media print and (max-height:640px){footer.om,body:has(.sealed.bp) footer.om{break-inside:auto}}
