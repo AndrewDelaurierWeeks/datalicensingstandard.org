@@ -71,8 +71,10 @@ GATE_SEALED = {
     f"{GATE}.sha256":     "93533bbe47b6651bdf55e5182cd7c21d67be77e1ff503719cbe65eb59045b8bf",
     f"{GATE}.sha256.tsr": "98787136d189e0257e2323a0f5c3122eba699817c41c72caf4677f94ce43fab0",
 }
-SCHEMA_CHANGED = "2026-12-07"    # the date of the schema page, which carries the buyer gate from this date
+SCHEMA_CHANGED = "2026-12-10"    # the date of the schema page: the buyer gate from 2026-12-07, the section on the tools from 2026-12-10
 CHANGED = "2026-12-04"    # the date of the home page and the contents, and the date the profile carries; a page changed since then has a date constant of its own
+# The two tools the site links to, each pinned to its release: the tag on GitHub and the release on PyPI (read 2026-12-09)
+TOOLS = {"Data Raisonné": ("dataraisonne", "0.1.1"), "Data Touchstone": ("datatouchstone", "0.1.0")}
 V0_SHA = "626b49613704368ae40b17d5cbbe20dfd3559961883d25cb8a1e9366dd21bf86"
 V0_ARCHIVE = f"{VENUE}/commit/9ef537703d4ef6d2fe7114da85f2dd584f31ba78"
 
@@ -1073,6 +1075,12 @@ def main():
     if len(re.findall(gate_own, gate_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(gate_own, " ", gate_pg))) != words(gate_readme) + words(lic_heading) + words(gate_license):
         die("the schema page's section on the buyer gate differs from the words of the README's section")
     schema_pg += "\n" + gate_pg
+    schema_pg += f"""
+<section id="tools">
+<h2>Tools</h2>
+<p>Data Raisonné {TOOLS["Data Raisonné"][1]} checks a vendor declaration with the text of <code>validate.py</code> published with {V}, at venue commit {VENUE_COMMIT[:7]}, and, for a declaration that validates, fills in the rows of Part&nbsp;5 that the declaration's own fields make not applicable and leaves every other row for the buyer to score. Its source is on <a href="https://github.com/AndrewDelaurierWeeks/dataraisonne/tree/v{TOOLS["Data Raisonné"][1]}">GitHub</a>, its package on <a href="https://pypi.org/project/dataraisonne/{TOOLS["Data Raisonné"][1]}/">PyPI</a>.</p>
+<p>Data Touchstone {TOOLS["Data Touchstone"][1]} is a test set for tools that check a vendor declaration under {V} or list the rows of Part&nbsp;5 it makes not applicable. Its source is on <a href="https://github.com/AndrewDelaurierWeeks/datatouchstone/tree/v{TOOLS["Data Touchstone"][1]}">GitHub</a>, its package on <a href="https://pypi.org/project/datatouchstone/{TOOLS["Data Touchstone"][1]}/">PyPI</a>.</p>
+</section>"""
     # R (lettered 2026-12-05): each line of a command block of the schema page is its own span, so each command can hang, on
     # paper and, since the letter of 2026-12-07, on screen
     def cmd_lines(m):
