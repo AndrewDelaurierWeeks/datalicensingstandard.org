@@ -425,6 +425,31 @@ NUMBER = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "
 NEXT_TXT = ("The first quarterly assessment of training-data diligence is published by 2027-02-14; its sections and method are fixed "
             "and sealed before the first issue.")      # the colophon's entry 04, checked against page 3 of the sealed PDF below
 
+def readme_section(readme, title):
+    """One reader for every section the build slices from the venue README (his letter of 2026-12-10): the section headed by the
+    line "## " + title runs from that line to the next line that starts with "## " outside a code fence, or to the end, without the
+    line break before that next heading. Lines end at "\n" alone. A fence opens with a run of three or more backticks or tildes,
+    indented by at most three spaces; a backtick run whose info string holds a backtick opens none. It closes with a line of the
+    same character, at least as long, indented by at most three spaces and followed by spaces or tabs only; a fence left open runs
+    to the end. Returns the section and None, or None and the message the build stops with: when the heading is missing, when it
+    is repeated, or when a line opens a fence after a list or quote marker, which this reader does not read."""
+    starts, fence, pos = [], None, 0
+    for n, m in enumerate(re.finditer(r"[^\n]*\n|[^\n]+\Z", readme), 1):
+        s = m.group(0).removesuffix("\n")
+        f = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", s)
+        if fence:
+            if f and f.group(1)[0] == fence[0] and len(f.group(1)) >= len(fence) and not f.group(2).strip(" \t"): fence = None
+        elif f and not (f.group(1)[0] == "`" and "`" in f.group(2)): fence = f.group(1)
+        elif (g := re.match(r" {0,3}(?:(?:[-*+]|\d+[.)])[ \t]+|>[ \t]*)(`{3,}|~{3,})(.*)$", s)) and not (g.group(1)[0] == "`" and "`" in g.group(2)):
+            return None, f"the venue README opens a code fence after a list or quote marker on line {n}, which the build's reader does not read"
+        elif s.startswith("## "): starts.append((pos, s[3:]))
+        pos = m.end()
+    found = [k for k, (_, t) in enumerate(starts) if t == title]
+    if not found: return None, f'the venue README has no heading "## {title}" outside a code fence'
+    if len(found) > 1: return None, f'the venue README has the heading "## {title}" {len(found)} times outside a code fence'
+    k = found[0]
+    return readme[starts[k][0]:starts[k + 1][0] - 1 if k + 1 < len(starts) else len(readme)], None
+
 def assessment_open(today, due):
     """The build stop (his letter of 2026-12-08, "As lettered, with a build stop"): the footer's masthead line and its "Next issue"
     row say the first quarterly assessment is published by a date, which they read from the colophon's entry 04 (NEXT_TXT). A build
@@ -613,9 +638,65 @@ def main():
         die("schema/tdls-gate.py served here does not have the SHA-256 the gate's list gives")
     # the venue README's words for these files and for verifying the profile's seal, used as written (checked here)
     readme = (a.venue / "README.md").read_text()
-    for hd in ("## The binding profile\n", "\n## The buyer gate\n", "\n## License\n", "\n## Cite as\n"):
-        if hd not in readme: die(f"the venue README has no heading {hd.strip()!r}")
-    bp_readme = readme[readme.index("## The binding profile\n"):readme.index("\n## The buyer gate\n")]
+    # the reader's own cases (DR-5), each on both sides of its boundary: a heading found once, missing, twice and three times; the
+    # last section, with and without a final line break; a "## " line inside a fence of backticks or of tildes, and the line after
+    # the fence closes; a run of two, which opens no fence; a closing run longer, and one shorter, than the opening run; a closing
+    # run of the other character; opening and closing runs indented 3 spaces (a fence) and 4 (none); a closing run followed by
+    # spaces or a tab (it closes), by text or by a no-break space (it does not); an unclosed fence, which runs to the end; a
+    # backtick info string holding a backtick (no fence) and a tilde one (a fence); a fence opened after "-", "*", "+", "1.", "1)"
+    # or ">", indented up to 3 spaces, which stops the build with its line number, and the lines that open no fence after a marker:
+    # 4 spaces of indent, no space after the marker, or inline code; a line separator inside a line; "### " and "##" with no space
+    reader_cases = [
+        ("## A\nx\n## B\ny\n", "A", "## A\nx"),
+        ("## A\nx\n", "A", "## A\nx\n"),
+        ("## A\nx", "A", "## A\nx"),
+        ("## A\n", "Z", "missing"),
+        ("## A\nx\n## A\ny\n", "A", "repeated"),
+        ("## A\n## B\n## A\n## A\n", "A", "repeated"),
+        ("## A\n```\n## A\n```\n", "A", "## A\n```\n## A\n```\n"),
+        ("## A\n```\n## B\n```\n## C\n", "A", "## A\n```\n## B\n```"),
+        ("## A\n```\n## B\n```\n## C\n", "B", "missing"),
+        ("## A\n```\n## B\n", "A", "## A\n```\n## B\n"),
+        ("## A\n``\n## B\n", "A", "## A\n``"),
+        ("## A\n```\n## B\n`````\n## C\n", "A", "## A\n```\n## B\n`````"),
+        ("## A\n````\n```\n## B\n````\n## C\n", "A", "## A\n````\n```\n## B\n````"),
+        ("## A\n~~~\n```\n## B\n~~~\n## C\n", "A", "## A\n~~~\n```\n## B\n~~~"),
+        ("## A\n   ```\n## B\n   ```\n## C\n", "A", "## A\n   ```\n## B\n   ```"),
+        ("## A\n    ```\n## B\n", "A", "## A\n    ```"),
+        ("## A\n```\n## B\n    ```\n## C\n```\n## D\n", "A", "## A\n```\n## B\n    ```\n## C\n```"),
+        ("## A\n```\n## B\n```  \n## C\n", "A", "## A\n```\n## B\n```  "),
+        ("## A\n```\n## B\n``` x\n## C\n```\n## D\n", "A", "## A\n```\n## B\n``` x\n## C\n```"),
+        ("## A\n``` x`y\n## B\n", "A", "## A\n``` x`y"),
+        ("## A\n~~~ x`y\n## B\n~~~\n## C\n", "A", "## A\n~~~ x`y\n## B\n~~~"),
+        ("## A\n- ```\n  x\n  ```\n## B\n", "A", "marker:2"),
+        ("## A\n> ```\n## B\n", "A", "marker:2"),
+        ("## A\nsee\u2028## X\n## B\n", "A", "## A\nsee\u2028## X"),
+        ("## A\n### A1\n##B\n## C\n", "A", "## A\n### A1\n##B"),
+        ("## A\n```\n## B\n```\u00a0\n## C\n", "A", "## A\n```\n## B\n```\u00a0\n## C\n"),
+        ("## A\n```\n## B\n```\t\n## C\n", "A", "## A\n```\n## B\n```\t"),
+        ("## A\n   - ```\n## B\n", "A", "marker:2"),
+        ("## A\n    - ```\n## B\n", "A", "## A\n    - ```"),
+        ("## A\nx\n1. ```\n", "A", "marker:3"),
+        ("## A\n1) ```\n", "A", "marker:2"),
+        ("## A\n* ```\n", "A", "marker:2"),
+        ("## A\n+ ```\n", "A", "marker:2"),
+        ("## A\n- ~~~\n", "A", "marker:2"),
+        ("## A\n>```\n## B\n", "A", "marker:2"),
+        ("## A\n-\t```\n", "A", "marker:2"),
+        ("## A\n-```x\n## B\n", "A", "## A\n-```x"),
+        ("## A\n- ```js``` inline\n## B\n", "A", "## A\n- ```js``` inline"),
+    ]
+    def reader_kind(r, t_):
+        s, why = readme_section(r, t_)
+        return s if why is None else "missing" if "has no heading" in why else "repeated" if "times outside" in why else \
+            "marker:" + re.search(r"on line (\d+)", why).group(1) if "marker" in why else why
+    if [reader_kind(r, t_) for r, t_, _ in reader_cases] != [want for *_, want in reader_cases]:
+        die("the README reader's own cases fail")
+    def from_venue_readme(title):
+        s, why = readme_section(readme, title)
+        if why: die(why)
+        return s
+    bp_readme = from_venue_readme("The binding profile")
     bp_what = {}
     for m in re.finditer(r"(?m)^\| (`[^|]+`) \| ([^|]+) \|$", bp_readme):
         for n in re.findall(r"`([^`]+)`", m.group(1)): bp_what[n] = m.group(2).strip()
@@ -627,7 +708,7 @@ def main():
         if s not in bp_readme: die(f"the README's section on the binding profile does not carry: {s[:60]}")
         return s
     # the README's section on the buyer gate, a slice of its own: its table's rows and its words, used as written (checked here)
-    gate_readme = readme[readme.index("## The buyer gate\n"):readme.index("\n## License\n")]
+    gate_readme = from_venue_readme("The buyer gate")
     gate_what = {m.group(1): m.group(2).strip() for m in re.finditer(r"(?m)^\| `([^`|]+)` \| (.+) \|$", gate_readme)}
     gate_rows = {
         f"{GATE}.sha256":       "The SHA-256 of `schema/tdls-gate.py` and of each file in `schema/gate-vectors/`",
@@ -639,9 +720,9 @@ def main():
     def from_gate(s):
         if s not in gate_readme: die(f"the README's section on the buyer gate does not carry: {s[:60]}")
         return s
-    # 2 (lettered 2026-12-07): the README's section "License", from its heading to "## Cite as": its heading, and its one
+    # 2 (lettered 2026-12-07): the README's section "License", from its heading to the next: its heading, and its one
     # sentence on the buyer gate's files, used as written where it opens a paragraph of that section (checked here)
-    lic_readme = readme[readme.index("\n## License\n") + 1:readme.index("\n## Cite as\n")]
+    lic_readme = from_venue_readme("License")
     lic_heading = lic_readme.split("\n", 1)[0].removeprefix("## ")
     gate_license = "The buyer gate's files under `schema/` are under the same MIT License, which covers the author's own work in them."
     if "<!--" in lic_readme or not re.search(r"\n\n" + re.escape(gate_license) + r"(?= |\n)", lic_readme): die(f"the README's section \"License\" does not open a paragraph with: {gate_license[:60]}")
