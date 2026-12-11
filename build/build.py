@@ -1047,6 +1047,58 @@ def main():
              for i, (sid, kind, num, t) in enumerate(toc)]
     hgraph = ld_page(SITE + "/", htitle, hdesc, modified=CHANGED) + [ld_standard(fm, full=True, parts=parts, h=h), ld_person(fm, full=True)]
     (out / "index.html").write_text(page(title=htitle, desc=hdesc, path="/", body=home, home=True, fm=fm, ld=hgraph))
+    # "Make it true" (lettered 2026-12-07; item 6 of 2026-12-08): the build reads each line of the home page's cover from the built
+    # page, the plate and the black band, and finds it on the sealed PDF's page 1, case aside, as the cover sets the tier names in
+    # capitals. It leaves out the site's own note and the four buttons, and the switch, which is the device's control, each once
+    # and with its own words. The version line is not printed on page 1; by his letter of 2026-12-13 ("Front matter for that
+    # line") it must equal the sealed Markdown's front matter: its version, date and author.
+    built_home = (out / "index.html").read_text()
+    cover_seg = built_home[built_home.index('<section class="plate"'):built_home.index('<section class="more" id="contents">')]
+    meta_line = re.findall(r'<p class="meta">(.*?)</p>', cover_seg, re.S)
+    # the parts left out are left out once each, with their own words, so no other text can pass as one of them; the rule's own
+    # cases (DR-5): none and two copies fail, one passes
+    once = lambda found: len(found) == 1
+    if [once(x) for x in ([], ["a"], ["a", "b"])] != [False, True, False]: die("the cover check's own cases fail")
+    left_out = {"note": (r'<p class="note">(.*?)</p>', ["The tiers as the document defines them, with their conditions: Part 3."]),
+                "four buttons": (r'<div class="actions">(.*?)</div>', ["Read the standard", "The vendor questionnaire", "The scoring sheet", "The PDF, 83 pages"]),
+                "switch": (r'<div class="switch"[^>]*>(.*?)</div>', ["DATA", "IN", "OUT", "DUST", "MATRIX"])}
+    for lo_part, (lo_pat, lo_want) in left_out.items():
+        lo_found = re.findall(lo_pat, cover_seg, re.S)
+        if not once(lo_found): die(f"the home page's cover has {len(lo_found)} parts in the place of its {lo_part}, not one")
+        lo_pieces = [flat(html.unescape(re.sub(r"<[^>]+>", "", x))) for x in re.findall(r"<(?:a|button|span)\b[^>]*>(.*?)</(?:a|button|span)>", lo_found[0], re.S)] \
+            if lo_part != "note" else [flat(html.unescape(re.sub(r"<[^>]+>", "", lo_found[0])))]
+        lo_rest = flat(html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<(a|button|span)\b[^>]*>.*?</\1>", "", lo_found[0], flags=re.S)))) if lo_part != "note" else ""
+        if lo_pieces != lo_want or lo_rest: die(f"the home page's cover differs from the build in its {lo_part}: {' / '.join(lo_pieces)[:80]}")
+    cover_seg = re.sub(r'<div class="actions">.*?</div>|<p class="note">.*?</p>|<div class="switch".*?</div>|<p class="meta">.*?</p>', "", cover_seg, flags=re.S)
+    cover_lines = [flat(html.unescape(re.sub(r"<[^>]+>", "", x))) for _, x in re.findall(r"<(p|h1|pre|span|b|a)\b[^>]*>(.*?)</\1>", cover_seg, re.S)]
+    cover_lines = [x for x in cover_lines if x]
+    # every character of the cover's text is in one of the lines read here, so no text stands outside them
+    if re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", cover_seg))) != re.sub(r"\s+", "", "".join(cover_lines)):
+        die("the home page's cover holds text outside the lines this check reads")
+    # each line equals a run of whole lines of page 1, case aside
+    def on_page(line, lines):
+        line = line.casefold()
+        for i in range(len(lines)):
+            run = lines[i]
+            for j in range(i + 1, len(lines) + 1):
+                if run == line: return True
+                if len(run) >= len(line) or j == len(lines): break
+                run += " " + lines[j]
+        return False
+    COVER_LINES = 26
+    count_ok = lambda n: n == COVER_LINES
+    # the check's own cases (DR-5), on both sides: a whole line, a run of two, a run that ends on the last line pass; the start of a
+    # line, a run with one word more, a line split differently fail; and the count of lines passes at 26 alone
+    pg = ["ab cd", "ef", "gh ij", "kl"]
+    if [on_page(x, pg) for x in ("ab cd", "AB CD ef", "gh ij kl", "ab", "ab cd ef x", "cd ef")] != [True, True, True, False, False, False] \
+       or [count_ok(n) for n in (COVER_LINES - 1, COVER_LINES, COVER_LINES + 1)] != [False, True, False]:
+        die("the cover check's own cases fail")
+    page1 = [flat(x).casefold() for x in cover.split("\n") if flat(x)]
+    off_cover = [x for x in cover_lines if not on_page(x, page1)]
+    if not count_ok(len(cover_lines)): die(f"the home page's cover has {len(cover_lines)} lines, not the {COVER_LINES} this check was written for")
+    if off_cover: die(f"the sealed PDF's page 1 does not carry the home page's line: {off_cover[0][:60]}")
+    if not once(meta_line) or flat(html.unescape(re.sub(r"<[^>]+>", "", meta_line[0]))) != " · ".join(fm[k] for k in ("version", "date", "author")):
+        die("the home page's version line is not the sealed front matter's version, date and author")
 
     # the README's descriptions, as written; the profile's files link to the profile, and each of them carries its value in the profile's list
     def what(n):
