@@ -5,12 +5,11 @@
    Fonts are self-hosted under the SIL Open Font License 1.1 (assets/fonts/OFL-*.txt). */
 
 @font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"EB Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/eb-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond Plate";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}
 
 :root{
   --paper:#ffffff; --ink:#1b2420; --green:#1f5a3a; --muted:#5b6368; --rule:#c9cfd2; --black:#000000; --code:#f1efe8; --red:#b3261e; --lead:#333333;
@@ -168,7 +167,7 @@ col{width:auto!important}
 .stage [data-matrix]{opacity:0;transition:opacity .5s ease}
 .stage .wide{position:absolute;left:calc(50% - 50vw);width:100vw;top:-40%;height:190%;pointer-events:none;z-index:3}
 .plate h1{margin:28px 0 0;text-align:center;font:500 clamp(40px,6.4vw,86px)/1.05 var(--serif);letter-spacing:-0.01em;color:var(--black)}
-.plate .sub{margin:16px 0 0;text-align:center;font:italic 400 clamp(21px,2.6vw,30px)/1.3 var(--serif);color:var(--green)}
+.plate .sub{margin:16px 0 0;text-align:center;font:400 clamp(21px,2.6vw,30px)/1.3 "EB Garamond Plate",Georgia,serif;color:var(--green)}
 .plate .scope{margin:12px auto 0;max-width:760px;text-align:center;font-size:18px;line-height:1.55;color:var(--black)}
 .plate .meta{margin:14px 0 0;text-align:center;font:400 12.5px/1.5 var(--mono);letter-spacing:.08em;color:var(--muted)}
 .tiers{margin:48px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px 48px}
@@ -319,7 +318,6 @@ main.wide:has(.p4){max-width:1080px}
    10 and 11 while every other page keeps the faces it has */
 @font-face{font-family:"EB Garamond Guidance";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"EB Garamond Guidance";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/eb-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond Guidance";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"EB Garamond Guidance";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2")}
 body:has(main.rpage){--serif:"EB Garamond Guidance",Georgia,serif}
 main.rpage{max-width:1280px;padding:28px 32px 48px}
@@ -332,7 +330,7 @@ main.rpage .gd{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y
 @media (max-width:640px){main.rpage{padding:24px 16px 40px}}
 main.rpage .gd .guidance{border-top:0;border-left:3px solid var(--green);padding:4px 0 4px 26px;margin:40px 0 30px}
 main.rpage .gd .guidance > p:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px;margin:0 0 8px}
-main.rpage .gd .guidance .gt{font:italic 400 27px/1.2 var(--serif);color:var(--black)}
+main.rpage .gd .guidance .gt{font:400 27px/1.2 var(--serif);color:var(--black)}
 main.rpage .gd .guidance .gl{margin:0;font:400 11px/1.4 var(--mono);letter-spacing:.18em}
 main.rpage .gd .guidance dl{display:grid;grid-template-columns:198px minmax(0,1fr);column-gap:0;margin:0}
 main.rpage .gd .guidance dt{grid-column:1;margin:0;padding:15px 30px 15px 0;border-top:1px solid var(--ink);font:400 11px/1.55 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -546,3 +544,5 @@ footer.om h2 .n{display:inline-block;margin-right:8px;color:var(--green);letter-
 @media print{.om-cadence{break-inside:avoid}}
 /* on the profile and schema pages, where the build wraps each piece of a printed address in a .nb span, that span stays whole too (elsewhere .om-auth .nw keeps each piece whole), so a wrapped address breaks after a slash */
 @media print{.om-print .u .nw .nb{white-space:nowrap}}
+/* his rule of 2026-12-11: no italic text anywhere; elements a browser sets in italic by default stand upright */
+em,i,cite,dfn,var,address{font-style:normal}

@@ -1423,6 +1423,15 @@ def main():
     # inside it, since a browser may break a line after one.
     MONO_EM = 0.6
     css_text = (out / "assets" / names["site.css"]).read_text()
+    # his rule of 2026-12-11: no italic text anywhere the desk builds for him; the stylesheet and the tool that draws the link
+    # card set nothing in italic, in any case or spacing, and the elements a browser sets in italic by default stand upright
+    italic = re.compile(r"font(?:-style)?\s*:[^;}]*\b(?:italic|oblique)\b", re.I)
+    if italic.search(css_text):
+        die("the stylesheet sets text in italic, against his rule of 2026-12-11")
+    if "em,i,cite,dfn,var,address{font-style:normal}" not in css_text:
+        die("the stylesheet no longer sets em, i, cite, dfn, var and address upright, against his rule of 2026-12-11")
+    if italic.search((here / "tools" / "make-images.js").read_text()) or re.search(r"\bitalic\b", (here / "tools" / "make-images.js").read_text(), re.I):
+        die("the tool that draws the link card sets text in italic, against his rule of 2026-12-11")
     m_pre = re.search(r"(?m)^pre\{font:400 ([\d.]+)px/", css_text)
     m_body = re.search(r"(?m)^body\{[^}]*font:400 ([\d.]+)px/[^}]*letter-spacing:(-?[\d.]+)em", css_text)
     if not m_pre or not m_body: die("the stylesheet no longer states the sizes that the rules for a command's runs follow from")
