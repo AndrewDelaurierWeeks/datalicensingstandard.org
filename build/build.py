@@ -44,6 +44,8 @@ SCHEMA_FILES = {
     "example-declaration-conflict.json":      "dc4bb3513bdf1a037ea450c77ebe05e5ac8c1e79c9efc0050ce483a7fc134cda",
     "example-declaration-fee.json":           "85439f8575d6827c617d4a17b12ba9e9547d5eb8b7f06fd72d51c52d49063384",
     "example-declaration-gap.json":           "edb5d1edac5bb6fb892a3c31782ba0894c32cab025aef4d9d859f243c2695337",
+    # validator 0.3.2; the value is its line in its own list
+    "validate-0.3.2.py":                      "14e66dd253d8e07920d1c8e1fa1c98ca1cb0c10a582fe844af2d0777f9dba535",
     # the buyer gate 0.1.0; the value is its line in the gate's list
     "tdls-gate.py":                           "a94fc3bd7554e3da74c17549c9b74f3a4002e1519c290b872bc2b30f1b85e4d2",
 }
@@ -71,7 +73,15 @@ GATE_SEALED = {
     f"{GATE}.sha256":     "93533bbe47b6651bdf55e5182cd7c21d67be77e1ff503719cbe65eb59045b8bf",
     f"{GATE}.sha256.tsr": "98787136d189e0257e2323a0f5c3122eba699817c41c72caf4677f94ce43fab0",
 }
-SCHEMA_CHANGED = "2026-12-10"    # the date of the schema page: the buyer gate from 2026-12-07, the section on the tools from 2026-12-10
+# validator 0.3.2 (his letters of 2026-12-09 and 2026-12-10): served beside validate.py 0.3.1, from the venue commit that published it;
+# each value is the file's SHA-256 as the venue holds it
+V032_COMMIT = "13909fbca6c78233b4e506c0ef4ef582a8885ca7"
+V032 = "TDLS-AI-Validator-0.3.2"
+V032_SEALED = {
+    f"{V032}.sha256":     "7858559f7e183de832f4cc4ffb53a725f5081639f81a8d6fcce6c92ec47e94a3",
+    f"{V032}.sha256.tsr": "6f106489e6a115592d86c4dcb567477e2de9e6ab4696bbeebfd9cd684dd0c1d4",
+}
+SCHEMA_CHANGED = "2026-12-11"    # the date of the schema page: the buyer gate from 2026-12-07, the tools from 2026-12-10, validator 0.3.2 from 2026-12-11
 CHANGED = "2026-12-04"    # the date of the home page and the contents, and the date the profile carries; a page changed since then has a date constant of its own
 # The two tools the site links to, each pinned to its release: the tag on GitHub and the release on PyPI (read 2026-12-09)
 TOOLS = {"Data Raisonné": ("dataraisonne", "0.1.1"), "Data Touchstone": ("datatouchstone", "0.1.0")}
@@ -609,6 +619,7 @@ def main():
         if f"{SEALED[name]}  {name}" not in sums: die(f"the .sha256 file does not list {name} with its sealed value")
     (out / SCHEMA_DIR).mkdir(parents=True)
     for name, want in SCHEMA_FILES.items():
+        if not (a.venue / "schema" / name).is_file(): die(f"the venue checkout has no schema/{name}; build from venue commit {V032_COMMIT[:7]} or later")
         b = (a.venue / "schema" / name).read_bytes()
         if want and sha(b) != want: die(f"schema/{name} has SHA-256 {sha(b)}, not {want}")
         (out / SCHEMA_DIR / name).write_bytes(b)
@@ -640,6 +651,22 @@ def main():
         die(f"{GATE}.sha256 does not name schema/tdls-gate.py and 254 files under schema/gate-vectors/")
     if not GATE_SUMS["schema/tdls-gate.py"] == SCHEMA_FILES["tdls-gate.py"] == sha((out / SCHEMA_DIR / "tdls-gate.py").read_bytes()):
         die("schema/tdls-gate.py served here does not have the SHA-256 the gate's list gives")
+    # validator 0.3.2's list and its token, byte for byte; the list names the one file it seals, with the SHA-256 it has here; the
+    # token is checked with openssl against the root the venue keeps for the gate, at the token's own time
+    for name, want in V032_SEALED.items():
+        b = (a.venue / name).read_bytes()
+        if sha(b) != want: die(f"{name} has SHA-256 {sha(b)}; the build expects {want}")
+        (out / name).write_bytes(b)
+    if (out / f"{V032}.sha256").read_text() != f'{SCHEMA_FILES["validate-0.3.2.py"]}  schema/validate-0.3.2.py\n':
+        die(f"{V032}.sha256 is not one line naming schema/validate-0.3.2.py with the SHA-256 served here")
+    v032_time = re.search(r"(?m)^Time stamp: (.+)$", subprocess.run(["openssl", "ts", "-reply", "-in", str(out / f"{V032}.sha256.tsr"), "-text"],
+                          capture_output=True, text=True).stdout)
+    if not v032_time: die(f"openssl gives no time for {V032}.sha256.tsr")
+    v032_at = int(datetime.datetime.strptime(re.sub(r"\s+", " ", v032_time.group(1).strip()), "%b %d %H:%M:%S %Y %Z").replace(tzinfo=datetime.timezone.utc).timestamp())
+    v032_ok = subprocess.run(["openssl", "ts", "-verify", "-data", str(out / f"{V032}.sha256"), "-in", str(out / f"{V032}.sha256.tsr"),
+                              "-CAfile", str(a.venue / "schema/gate-vectors/roots/digicert-trusted-root-g4.pem"), "-attime", str(v032_at)],
+                             capture_output=True, text=True)
+    if v032_ok.returncode or "Verification: OK" not in v032_ok.stdout: die(f"openssl does not verify {V032}.sha256.tsr against the list")
     # the venue README's words for these files and for verifying the profile's seal, used as written (checked here)
     readme = (a.venue / "README.md").read_text()
     # the reader's own cases (DR-5), each on both sides of its boundary: a heading found once, missing, twice and three times; the
@@ -730,6 +757,19 @@ def main():
     lic_heading = lic_readme.split("\n", 1)[0].removeprefix("## ")
     gate_license = "The buyer gate's files under `schema/` are under the same MIT License, which covers the author's own work in them."
     if "<!--" in lic_readme or not re.search(r"\n\n" + re.escape(gate_license) + r"(?= |\n)", lic_readme): die(f"the README's section \"License\" does not open a paragraph with: {gate_license[:60]}")
+    # his letters of 2026-12-10 and 2026-12-11: the README's section on validator 0.3.2, whole and in its order, its table of files
+    # with a SHA-256 column, one sentence of the site's own (class "venue-clone", approved 2026-12-11), and, by "With its license
+    # sentence", the README's heading "License" with its one sentence on the file
+    v032_readme = from_venue_readme("The validator, version 0.3.2")
+    v032_rows = {
+        f"{V032}.sha256":           "The SHA-256 of `schema/validate-0.3.2.py`",
+        f"{V032}.sha256.tsr":       "The RFC 3161 time-stamp token over the SHA-256 of that list",
+        "schema/validate-0.3.2.py": "The validator, version 0.3.2",
+    }
+    v032_what = {m.group(1): m.group(2).strip() for m in re.finditer(r"(?m)^\| `([^`|]+)` \| (.+) \|$", v032_readme)}
+    if list(v032_what.items()) != list(v032_rows.items()): die("the README's table for validator 0.3.2 differs from the three rows written here")
+    v032_license = "`schema/validate-0.3.2.py` is under the same MIT License, which covers the author's own work in it."
+    if not re.search(r"\n\n" + re.escape(v032_license) + r"(?= |\n)", lic_readme): die(f"the README's section \"License\" does not open a paragraph with: {v032_license[:60]}")
 
     md_bytes = (out / SRC).read_bytes(); h = sha(md_bytes)
     md = md_bytes.decode("utf-8")
@@ -1047,7 +1087,7 @@ def main():
 <div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p>The validator published with v0.1 remains at the venue, <a href="{VENUE}/blob/{VENUE_COMMIT}/schema/validate.py">commit {VENUE_COMMIT[:7]}</a>.</p>
 <p>The SHA-256 values of <code>validate.py</code> 0.3.1, <code>crosswalk-0.3.1.json</code> and the six example files published with <a href="{BP_PATH}">the binding profile</a> are the values in its list, <a href="{BP_PATH}#seal">time-stamped under RFC 3161</a>.</p>
-<p>The text that defines the fields is <a href="/{V}/annex-a/">Annex A</a>. To validate a declaration, from a folder holding these files:</p>
+<p id="validate">The text that defines the fields is <a href="/{V}/annex-a/">Annex A</a>. To validate a declaration, from a folder holding these files:</p>
 <pre><code>python3 -m venv .venv</code></pre>
 <pre><code>.venv/bin/pip install jsonschema rfc3339-validator</code></pre>
 <pre><code>.venv/bin/python validate.py tdls-ai-vendor-declaration.schema.json example-declaration.json</code></pre>
@@ -1160,6 +1200,46 @@ def main():
     if len(re.findall(gate_own, gate_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(gate_own, " ", gate_pg))) != words(gate_readme) + words(lic_heading) + words(gate_license):
         die("the schema page's section on the buyer gate differs from the words of the README's section")
     schema_pg += "\n" + gate_pg
+    # validator 0.3.2's section: the README's blocks, each set as the gate's are; its two tables take the page's form for a
+    # table, the table of files with a SHA-256 column, followed by the site's one sentence; the words "Validate a declaration"
+    # link to the install commands on this page
+    v032_blocks, fence = [], None
+    for chunk in re.split(r"\n[ \t]*\n", v032_readme.strip("\n")):
+        first = chunk.split("\n", 1)[0]
+        kind = ("h2" if first.startswith("## ") else "h3" if first.startswith("### ") else "cmd" if first.startswith("```")
+                else "ul" if first.startswith("- ") else "table" if first.startswith("|") else "p")
+        v032_blocks.append((kind, chunk))
+    if [k for k, _ in v032_blocks] != ["h2", "p", "ul", "p", "table", "p", "table", "h3", "cmd", "p", "cmd", "p", "h3", "p", "cmd"]:
+        die("the README's section on validator 0.3.2 does not have the blocks written for it here")
+    v032_ids = {"Verify the validator's seal": "validator-seal", "Run it": "validator-run", "License": "validator-license"}
+    if len(set(v032_ids.values())) != len(v032_ids) or not {s.removeprefix("### ") for k, s in v032_blocks if k == "h3"} <= set(v032_ids): die("a subheading of the validator 0.3.2 section has no id of its own written for it")
+    def v032_table(s):
+        head, _, *rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in s.strip().split("\n")]
+        if head == ["File", "What it is"]:
+            def row(n):
+                href, hx = (f"/{SCHEMA_DIR}/{n.removeprefix('schema/')}", SCHEMA_FILES[n.removeprefix("schema/")]) if n.startswith("schema/") else (f"/{n}", sha((out / n).read_bytes()))
+                return (f'<tr><td data-label="File"><a href="{href}">{n}</a></td><td data-label="What it is">{inline_md(v032_what[n])}</td>'
+                        f'<td data-label="SHA-256" class="hash">{hx}</td></tr>')
+            return ('<div class="tbl files"><table><thead><tr><th>File</th><th>What it is</th><th>SHA-256</th></tr></thead><tbody>'
+                    + "".join(row(n) for n in v032_what) + "</tbody></table></div>\n"
+                    + '<p class="venue-clone">The list names the file by its path at the venue, <code>schema/validate-0.3.2.py</code>, so the commands under '
+                    f'&quot;Verify the validator&#x27;s seal&quot; run in a clone of the venue at <a href="{VENUE}/tree/{V032_COMMIT}">commit {V032_COMMIT[:7]}</a>.</p>')
+        return ('<div class="tbl"><table><thead><tr>' + "".join(f"<th>{inline_md(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                + "".join("<tr>" + "".join(f'<td data-label="{e(h_)}">{inline_md(c)}</td>' for h_, c in zip(head, r)) + "</tr>" for r in rows)
+                + "</tbody></table></div>")
+    v032_html = {
+        "h2": lambda s: f'<h2>{e(s.removeprefix("## "))}</h2>', "h3": lambda s: f'<h3 id="{v032_ids[s.removeprefix("### ")]}">{e(s.removeprefix("### "))}</h3>',
+        "p": lambda s: "<p>" + inline_md(s).replace('"Validate a declaration"', '&quot;Validate a declaration&quot;').replace('&quot;Validate a declaration&quot;', '&quot;<a href="#validate">Validate a declaration</a>&quot;') + "</p>",
+        "ul": lambda s: pandoc(s, "html5").strip(), "table": v032_table,
+        "cmd": lambda s: "<pre><code>" + e(s.strip().removeprefix("```").removesuffix("```").strip("\n")) + "</code></pre>",
+    }
+    v032_pg = ('<section id="validator-0-3-2">\n' + "\n".join(v032_html[k](s) for k, s in v032_blocks)
+               + f'\n<h3 id="{v032_ids[lic_heading]}">{e(lic_heading)}</h3>\n<p>{inline_md(v032_license)}</p>\n</section>')
+    if v032_pg.count('&quot;<a href="#validate">Validate a declaration</a>&quot;') != 1: die("validator 0.3.2's section does not link the words \"Validate a declaration\" once")
+    v032_own = r'<p class="venue-clone">.*?</p>|<th>SHA-256</th>|<td data-label="SHA-256" class="hash">[0-9a-f]{64}</td>'
+    if len(re.findall(v032_own, v032_pg)) != 5 or words(re.sub(r"<[^>]+>", " ", re.sub(v032_own, " ", v032_pg))) != words(v032_readme) + words(lic_heading) + words(v032_license):
+        die("the schema page's section on validator 0.3.2 differs from the words of the README's section")
+    schema_pg += "\n" + v032_pg
     schema_pg += f"""
 <section id="tools">
 <h2>Tools</h2>
@@ -1172,7 +1252,7 @@ def main():
         lines = m.group(1).split("\n")
         return '<pre class="cmd"><code>' + "".join(f'<span class="ln">{l}{chr(10) if i < len(lines) - 1 else ""}</span>' for i, l in enumerate(lines)) + "</code></pre>"
     schema_pg, n_cmd = re.subn(r"<pre><code>(.*?)</code></pre>", cmd_lines, schema_pg, flags=re.S)
-    if n_cmd != 12 or schema_pg.count('<span class="ln">') != 13: die("the schema page no longer has twelve command blocks holding thirteen commands")
+    if n_cmd != 15 or schema_pg.count('<span class="ln">') != 17: die("the schema page no longer has fifteen command blocks holding seventeen commands")
     (out / "schema").mkdir(exist_ok=True)
     # 4 (lettered 2026-12-06): a paragraph of the schema page of up to 300 characters carries the class "short", and on paper it
     # stays whole. With orphans and widows of 2, Chromium still splits a paragraph of three lines two and one; a paragraph of
@@ -1530,6 +1610,11 @@ Sitemap: {SITE}/sitemap.xml
              f"- [tdls-gate.py]({SITE}/{SCHEMA_DIR}/tdls-gate.py): {gate_what['schema/tdls-gate.py']}. {gate_checks} Venue commit {GATE_COMMIT}.",
              f"- [{GATE}.sha256]({SITE}/{GATE}.sha256): {gate_what[GATE + '.sha256']}. Venue commit {GATE_COMMIT}.",
              f"- [{GATE}.sha256.tsr]({SITE}/{GATE}.sha256.tsr): {gate_what[GATE + '.sha256.tsr']}. Venue commit {GATE_COMMIT}.", "",
+             # his letters of 2026-12-10: validator 0.3.2's three files, in the venue's words, with the venue commit that holds them
+             f"## {v032_readme.split(chr(10), 1)[0].removeprefix('## ')}", "",
+             f"- [validate-0.3.2.py]({SITE}/{SCHEMA_DIR}/validate-0.3.2.py): {v032_what['schema/validate-0.3.2.py']}. Venue commit {V032_COMMIT}.",
+             f"- [{V032}.sha256]({SITE}/{V032}.sha256): {v032_what[V032 + '.sha256']}. Venue commit {V032_COMMIT}.",
+             f"- [{V032}.sha256.tsr]({SITE}/{V032}.sha256.tsr): {v032_what[V032 + '.sha256.tsr']}. Venue commit {V032_COMMIT}.", "",
              "## Optional", "",
              f"- [Verify the seal]({SITE}/verify/): the SHA-256 values and the RFC 3161 tokens",
              f"- [The venue]({VENUE}): the same sealed files, commit {VENUE_COMMIT}", ""]

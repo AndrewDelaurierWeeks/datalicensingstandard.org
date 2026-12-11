@@ -72,6 +72,12 @@ License: Text under Creative Commons Attribution 4.0 International, excluding ma
 - [TDLS-AI-Gate-0.1.0.sha256](https://datalicensingstandard.org/TDLS-AI-Gate-0.1.0.sha256): The SHA-256 of `schema/tdls-gate.py` and of each file in `schema/gate-vectors/`. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
 - [TDLS-AI-Gate-0.1.0.sha256.tsr](https://datalicensingstandard.org/TDLS-AI-Gate-0.1.0.sha256.tsr): The RFC 3161 time-stamp token over the SHA-256 of that list. Venue commit e2a2cca72bee60af899e8f6bd0bffb4631dac535.
 
+## The validator, version 0.3.2
+
+- [validate-0.3.2.py](https://datalicensingstandard.org/schema/0.3.0/validate-0.3.2.py): The validator, version 0.3.2. Venue commit 13909fbca6c78233b4e506c0ef4ef582a8885ca7.
+- [TDLS-AI-Validator-0.3.2.sha256](https://datalicensingstandard.org/TDLS-AI-Validator-0.3.2.sha256): The SHA-256 of `schema/validate-0.3.2.py`. Venue commit 13909fbca6c78233b4e506c0ef4ef582a8885ca7.
+- [TDLS-AI-Validator-0.3.2.sha256.tsr](https://datalicensingstandard.org/TDLS-AI-Validator-0.3.2.sha256.tsr): The RFC 3161 time-stamp token over the SHA-256 of that list. Venue commit 13909fbca6c78233b4e506c0ef4ef582a8885ca7.
+
 ## Optional
 
 - [Verify the seal](https://datalicensingstandard.org/verify/): the SHA-256 values and the RFC 3161 tokens
