@@ -12,7 +12,7 @@ From a checkout of the venue at commit 13909fb:
 python3 build/build.py --venue PATH_TO_VENUE --out docs
 ```
 
-The build stops if a sealed file differs from its SHA-256, if the Markdown copies do not give back the sealed source, if the words of a page's sealed block differ from its section, or if the date in UTC is after 2027-02-14, the date by which the footer says the first quarterly assessment is published. It needs Python 3.12 or later, pandoc 3, pdftotext (poppler) to check the cover's words on the home page and the colophon's words against the sealed PDF, and openssl to read the time-stamp tokens for the footer.
+The build stops if a sealed file differs from its SHA-256, if the Markdown copies do not give back the sealed source, if the words of a page's sealed block differ from its section, or if the date in UTC is after 2027-02-14, the date by which the footer says the first quarterly assessment is published. It needs Python 3.12 or later, pandoc 3, pdftotext (poppler) to check the words of the home page's cover, the colophon and the page of security elements against the sealed PDF, and openssl to read the time-stamp tokens for the footer and to verify validator 0.3.2's token.
 
 The home page sets the cover of the sealed PDF as a page. Its engraved device moves by `build/assets/hero.js`, the one script on the site (served under a name that carries its hash), which loads only from this site; the device's image in `build/assets/device/` is cut from that cover, and its point files are drawn from it. Without the script the page shows the engraving still. After 5 seconds without pointer movement the device holds still and the script stops running until the next movement, a touch on the device or a press.
 
