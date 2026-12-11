@@ -470,6 +470,10 @@ def token(path):
     month = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split().index(m.group(1)) + 1
     return f"{m.group(4)}-{month:02d}-{int(m.group(2)):02d}", m.group(3), o.group(1)
 
+def slashes(a):
+    """A printed address as pieces split after each slash, each kept whole, so where the address may wrap it breaks only after a slash."""
+    return "".join(f'<span class="nw">{x}</span>' for x in re.split(r"(?<=/)", a) if x)
+
 def footer(*, venue_commit, verify_href, license_html, license_rel, compact, edition="This edition"):
     F = FOOT
     rl = ' rel="license"' if license_rel else ""
@@ -518,7 +522,7 @@ def footer(*, venue_commit, verify_href, license_html, license_rel, compact, edi
 <div class="om-auth">
 <p>The sealed files are the authority for this text: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}"><span class="nw">github.com/</span><wbr><span class="nw">AndrewDelaurierWeeks/</span><wbr><span class="nw">data-licensing-standard</span></a>, <span class="nw">commit <span class="hash">{venue_commit[:7]}</span></span>.</p>
 <p>{lic}</p>
-<p class="om-print">Capacity statement: <span class="u">{SITE.removeprefix("https://")}/colophon/#about-the-author</span>. Conflict disclosure: <span class="u">{SITE.removeprefix("https://")}/{V}/part-0/#conflict-disclosure</span>.</p>
+<p class="om-print">Capacity statement: <span class="u">{slashes(SITE.removeprefix("https://") + "/colophon/#about-the-author")}</span>. Conflict disclosure: <span class="u">{slashes(SITE.removeprefix("https://") + f"/{V}/part-0/#conflict-disclosure")}</span>.</p>
 </div>
 </div>
 </div>

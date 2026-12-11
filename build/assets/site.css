@@ -539,3 +539,9 @@ footer.om h2 .n{display:inline-block;margin-right:8px;color:var(--green);letter-
 /* on a page area under 640 px tall (A5 with 1 in margins) the footer, 1,000 px or more, can never fit: it flows from where it starts,
    so no sheet is left holding only the space above it */
 @media print and (max-height:640px){footer.om,body:has(.sealed.bp) footer.om{break-inside:auto}}
+/* on a page area 399 px wide or narrower (A5 with 1 in margins) the printed addresses may wrap inside it (his letter of 2026-12-10, "Both A5 fixes") */
+@media print and (max-width:399px){.om-print .u,.om-print .u .nb{white-space:normal;overflow-wrap:anywhere}}
+/* on paper the assessment date stays whole on one page (the same letter) */
+@media print{.om-cadence{break-inside:avoid}}
+/* on the profile and schema pages, where the build wraps each piece of a printed address in a .nb span, that span stays whole too (elsewhere .om-auth .nw keeps each piece whole), so a wrapped address breaks after a slash */
+@media print{.om-print .u .nw .nb{white-space:nowrap}}
