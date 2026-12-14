@@ -820,7 +820,8 @@ def main():
                 line=e(fm["subtitle"].rstrip(".")) + ".", title=e(fm["title_display"]), author=e(fm["author"]), sha=h,
                 questions=len(qnums), profile=bp_ver.group(1), tsa=e(pdf_tsa), pdf_t=pdf_t, src_t=src_t,
                 schema=re.search(r"/schema/(\d+\.\d+\.\d+)/", sid_in_schema).group(1),
-                validator=re.search(r'(?m)^TOOL_VERSION = "([0-9.]+)"$', (out / SCHEMA_DIR / "validate.py").read_text()).group(1),
+                # "Door 2 to 0.3.2" (lettered 2026-12-13): door 2 names the newest sealed validator the schema page serves
+                validator=re.search(r'(?m)^TOOL_VERSION = "([0-9.]+)"$', (out / SCHEMA_DIR / "validate-0.3.2.py").read_text()).group(1),
                 crosswalk=xw["crosswalk_version"], specs=NUMBER[len(xw["specifications"])],
                 croissant=re.fullmatch(r"Version (\d+\.\d+)", cro[0]["stage"]).group(1),
                 mb=f'{(out / "TDLS-AI-v0.1.pdf").stat().st_size / 1e6:.1f}',
