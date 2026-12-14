@@ -70,7 +70,8 @@ BP_SCHEMA = ["validate.py", "crosswalk-0.3.1.json", "example-license-reading.jso
 # The buyer gate, as published at the venue commit below (read 2026-12-06): the program schema/tdls-gate.py, the list of the
 # SHA-256 values of the program and of the files under schema/gate-vectors/, and the time-stamp token over that list. The
 # program is served beside the schema; the list and the token are served at the site's root; the files under
-# schema/gate-vectors/ stay at the venue. The schema page is built from this commit, which holds every file that page serves.
+# schema/gate-vectors/ stay at the venue. The schema page is built from venue commit 13909fb (V032_COMMIT below), which holds
+# these files unchanged and every file that page serves; the build refuses a checkout without validator 0.3.2.
 GATE_COMMIT = "e2a2cca72bee60af899e8f6bd0bffb4631dac535"
 GATE = "TDLS-AI-Gate-0.1.0"
 GATE_SEALED = {
