@@ -473,7 +473,8 @@ def token(path):
         t = subprocess.run(["openssl", "ts", "-reply", "-in", str(path), "-text"], capture_output=True, check=True).stdout.decode("utf-8")
         der = subprocess.run(["openssl", "ts", "-reply", "-in", str(path), "-token_out"], capture_output=True, check=True).stdout
         certs = subprocess.run(["openssl", "pkcs7", "-inform", "DER", "-print_certs", "-noout"], input=der, capture_output=True, check=True).stdout.decode("utf-8")
-    except (OSError, subprocess.CalledProcessError): die("openssl is needed to read the time-stamp tokens")
+    except OSError as x: no_openssl(x)
+    except subprocess.CalledProcessError: die("openssl could not read the time-stamp tokens")
     m = re.search(r"(?m)^Time stamp: (\w{3}) +(\d+) (\d\d:\d\d:\d\d) (\d{4}) GMT$", t)
     o = re.search(r'(?m)^subject=C ?= ?US, ?O ?= ?"?([^",]+)', certs)
     if not (m and o): die(f"{path.name}: no time or no signer in the token")
@@ -596,6 +597,12 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 CONFLICT_TEXT = ""        # set in main(): Part 0's conflict disclosure, as sealed, in plain text
 ONE_AUTHOR = ""           # set in main(): Part 0's sentence on whose work this is, plain
 SITE_NAME = ("", "")      # set in main(): the site's name and short name
+# his letter of 2026-12-14: "A missing openssl: the build stops with a message that names openssl and the command that installs it."
+NO_OPENSSL = ("openssl is needed to read the time-stamp tokens and to verify validator 0.3.2's token. Install it with "
+              "\"sudo apt-get install openssl\" (Debian or Ubuntu), then build again")
+def no_openssl(x):
+    """Stop the build where openssl is not found, or is found and cannot start, with the message above."""
+    die(NO_OPENSSL if isinstance(x, FileNotFoundError) else f"openssl could not start ({x.strerror}). {NO_OPENSSL}")
 
 # ------------------------------------------------------------------ build
 def main():
@@ -605,6 +612,9 @@ def main():
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()
     here = Path(__file__).resolve().parent
+    try: ver = subprocess.run(["openssl", "version"], capture_output=True)    # before anything is written
+    except OSError as x: no_openssl(x)
+    if ver.returncode: die(f"openssl could not start (\"openssl version\" exits {ver.returncode}). {NO_OPENSSL}")
     out = a.out
     if out.exists(): shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -659,13 +669,17 @@ def main():
         (out / name).write_bytes(b)
     if (out / f"{V032}.sha256").read_text() != f'{SCHEMA_FILES["validate-0.3.2.py"]}  schema/validate-0.3.2.py\n':
         die(f"{V032}.sha256 is not one line naming schema/validate-0.3.2.py with the SHA-256 served here")
-    v032_time = re.search(r"(?m)^Time stamp: (.+)$", subprocess.run(["openssl", "ts", "-reply", "-in", str(out / f"{V032}.sha256.tsr"), "-text"],
-                          capture_output=True, text=True).stdout)
+    try:
+        v032_time = re.search(r"(?m)^Time stamp: (.+)$", subprocess.run(["openssl", "ts", "-reply", "-in", str(out / f"{V032}.sha256.tsr"), "-text"],
+                              capture_output=True, text=True).stdout)
+    except OSError as x: no_openssl(x)
     if not v032_time: die(f"openssl gives no time for {V032}.sha256.tsr")
     v032_at = int(datetime.datetime.strptime(re.sub(r"\s+", " ", v032_time.group(1).strip()), "%b %d %H:%M:%S %Y %Z").replace(tzinfo=datetime.timezone.utc).timestamp())
-    v032_ok = subprocess.run(["openssl", "ts", "-verify", "-data", str(out / f"{V032}.sha256"), "-in", str(out / f"{V032}.sha256.tsr"),
-                              "-CAfile", str(a.venue / "schema/gate-vectors/roots/digicert-trusted-root-g4.pem"), "-attime", str(v032_at)],
-                             capture_output=True, text=True)
+    try:
+        v032_ok = subprocess.run(["openssl", "ts", "-verify", "-data", str(out / f"{V032}.sha256"), "-in", str(out / f"{V032}.sha256.tsr"),
+                                  "-CAfile", str(a.venue / "schema/gate-vectors/roots/digicert-trusted-root-g4.pem"), "-attime", str(v032_at)],
+                                 capture_output=True, text=True)
+    except OSError as x: no_openssl(x)
     if v032_ok.returncode or "Verification: OK" not in v032_ok.stdout: die(f"openssl does not verify {V032}.sha256.tsr against the list")
     # the venue README's words for these files and for verifying the profile's seal, used as written (checked here)
     readme = (a.venue / "README.md").read_text()
