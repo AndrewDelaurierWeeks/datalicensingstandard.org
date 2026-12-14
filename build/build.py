@@ -3,10 +3,14 @@
 
     python3 build/build.py --venue PATH_TO_VENUE_CHECKOUT --out docs
 
-The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit e2a2cca, which holds the PDF,
-the source text, their SHA-256 list and their tokens sealed at commit de671fb unchanged, replaces schema/validate.py with
-version 0.3.1, and adds the binding profile, its list of SHA-256 values and its token, crosswalk 0.3.1 and six example files, and adds the buyer gate 0.1.0, its list of SHA-256 values, its token and its test cases, with one sentence more in schema/LICENSE. Every sealed file is copied byte for byte and checked against the
-SHA-256 pinned below; the build stops on any difference.
+The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit 13909fb, the commit the schema
+page's footer names. Compared with commit de671fb, where the PDF, the source text, their SHA-256 list and their tokens
+were sealed, a checkout at 13909fb holds those files unchanged, has schema/validate.py at version 0.3.1, and holds in
+addition: the binding profile, its list of SHA-256 values and its token, crosswalk 0.3.1 and six example files; the buyer
+gate 0.1.0, its list of SHA-256 values, its token and its test cases, with one sentence more in schema/LICENSE; and
+validator 0.3.2 (schema/validate-0.3.2.py), its SHA-256 list and its token. Of these, commit 13909fb itself adds validator
+0.3.2, its SHA-256 list and its token. Every sealed file is copied byte for byte and checked against the SHA-256 pinned
+below; the build stops on any difference.
 Each Part, Requirement and Annex gets a page at https://datalicensingstandard.org/v0.1/<id>/ whose sealed block
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
 the Markdown copies put together give back the sealed source byte for byte, and that the words of every page's
