@@ -1323,8 +1323,10 @@ def main():
                 "contentUrl": SCHEMA_ID, "version": "0.3.0", "encodingFormat": "application/schema+json", "license": PART7, "isPartOf": {"@id": STD_ID},
                 "author": {"@id": PERSON_ID}, "sha256": sha((out / SCHEMA_DIR / "tdls-ai-vendor-declaration.schema.json").read_bytes())},
                ld_standard(fm), ld_person(fm)]
+        # "Footer to the record site desk" (lettered 2026-12-13): the footer names the venue commit where the newest files this page
+        # serves were released, validator 0.3.2 at 13909fb; the gate's files of e2a2cca are in that commit too
         (out / p / "index.html").write_text(page(title=stitle, desc=sdesc, path="/schema/", body=schema_pg, current="/schema/", wide=True, fm=fm, ld=sg,
-                                                 venue_commit=GATE_COMMIT))
+                                                 venue_commit=V032_COMMIT))
 
     vfiles = [("TDLS-AI-v0.1.pdf", "The document, 83 pages"), ("TDLS-AI-v0.1.md", "The Markdown source of the document's text"),
               ("TDLS-AI-v0.1.sha256", "The SHA-256 of the PDF and of the source text"),
