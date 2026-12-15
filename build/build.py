@@ -602,6 +602,21 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 CONFLICT_TEXT = ""        # set in main(): Part 0's conflict disclosure, as sealed, in plain text
 ONE_AUTHOR = ""           # set in main(): Part 0's sentence on whose work this is, plain
 SITE_NAME = ("", "")      # set in main(): the site's name and short name
+# "Tie the description to the pins" (lettered 2026-12-14): the commits the description at the top of this file names are the
+# pins. It names the venue's commit after "data-licensing-standard at commit" and the sealed text's after "Compared with commit",
+# each once, and every other commit it names is the venue's. A named commit is any run of seven to forty hex characters, in
+# either case, that holds a digit and a letter and stands alone, wherever it is; a named commit is a pin when it is the start of
+# that pin
+def described(doc):
+    run = r"([0-9a-fA-F]{7,40})(?![0-9A-Za-z])"
+    return (re.findall(r"data-licensing-standard\s+at\s+commit\s+" + run, doc), re.findall(r"Compared\s+with\s+commit\s+" + run, doc),
+            re.findall(r"(?<![0-9A-Za-z])(?=[0-9a-fA-F]*[0-9])(?=[0-9a-fA-F]*[a-fA-F])([0-9a-fA-F]{7,40})(?![0-9A-Za-z])", doc))
+def pins_ok(doc, venue_pin, sealed_pin):
+    venue, sealed, named = described(doc)
+    is_pin = lambda c, pin: pin.startswith(c)          # c as written: a capital or a wrong character is not the pin
+    if len(venue) != 1 or len(sealed) != 1 or not is_pin(venue[0], venue_pin) or not is_pin(sealed[0], sealed_pin): return False
+    rest = list(named); rest.remove(sealed[0])
+    return all(is_pin(c, venue_pin) for c in rest)
 # his letter of 2026-12-14: "A missing openssl: the build stops with a message that names openssl and the command that installs it."
 NO_OPENSSL = ("openssl is needed to read the time-stamp tokens and to verify validator 0.3.2's token. Install it with "
               "\"sudo apt-get install openssl\" (Debian or Ubuntu), then build again")
@@ -617,6 +632,37 @@ def main():
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()
     here = Path(__file__).resolve().parent
+    # the rule's own cases (DR-5), on both sides, on a sample worded as the description is. Pass: the sample; the sample with the
+    # venue's commit in full (forty characters); the sample broken across lines inside "Compared with commit"; a seven-digit number,
+    # after "at" or not; a seven-letter word of hex letters. Stop: the venue's commit or the sealed text's changed by one character;
+    # either one missing; the two swapped; one later mention of the venue's commit swapped for the sealed text's, after "at" or
+    # after "of"; either anchor named twice; a third commit named in seven characters, in eight, in capitals, or after "commits"; the
+    # venue's commit in capitals
+    v7, s7 = V032_COMMIT[:7], VENUE_COMMIT[:7]
+    sample = (f"The venue is https://github.com/AndrewDelaurierWeeks/data-licensing-standard at commit {v7}, the commit the schema "
+              f"page's footer names. Compared with commit {s7}, a checkout at {v7} holds those files unchanged. Of these, commit {v7} "
+              f"itself adds validator 0.3.2.")
+    one_off = lambda c: c[:6] + ("0" if c[6] != "0" else "1")
+    pin_cases = [(sample, True), (sample.replace(f"at commit {v7}", f"at commit {V032_COMMIT}"), True),
+                 (sample.replace("Compared with commit", "Compared with\ncommit"), True), (sample + " It lists 1000000 rows.", True),
+                 (sample + " It holds at 1000000 bytes.", True), (sample + " The word defaced.", True),
+                 (sample.replace(f"a checkout at {v7}", f"a checkout of {s7}"), False), (sample + " After commits e2a2cca and 592e0d4.", False),
+                 (sample.replace(f"at commit {v7}", f"at commit {one_off(v7)}"), False),
+                 (sample.replace(f"commit {s7}", f"commit {one_off(s7)}"), False),
+                 (sample.replace(f"data-licensing-standard at commit {v7}", "data-licensing-standard"), False),
+                 (sample.replace(f"Compared with commit {s7}", "Compared with the sealed commit"), False),
+                 (sample.replace(v7, "\0").replace(s7, v7).replace("\0", s7), False),
+                 (sample.replace(f"a checkout at {v7}", f"a checkout at {s7}"), False),
+                 (sample + f" data-licensing-standard at commit {v7}.", False), (sample + f" Compared with commit {s7}.", False),
+                 (sample + " Before this, commit e2a2cca.", False), (sample + " Before this, commit e2a2cca7.", False),
+                 (sample + " Before this, commit E2A2CCA.", False), (sample.replace(f"at commit {v7}", f"at commit {v7.upper()}"), False)]
+    if [pins_ok(d, V032_COMMIT, VENUE_COMMIT) for d, _ in pin_cases] != [want for _, want in pin_cases]:
+        die("the description's own cases fail")
+    if not pins_ok(__doc__, V032_COMMIT, VENUE_COMMIT):
+        d_venue, d_sealed, d_words = described(__doc__)
+        die(f"the description at the top of build/build.py names venue commit {', '.join(d_venue) or 'none'} and sealed commit "
+            f"{', '.join(d_sealed) or 'none'} (commits named: {', '.join(sorted(d_words)) or 'none'}), where the pins are {v7} (V032_COMMIT) "
+            f"and {s7} (VENUE_COMMIT): change the description or the pins so that they agree")
     try: ver = subprocess.run(["openssl", "version"], capture_output=True)    # before anything is written
     except OSError as x: no_openssl(x)
     if ver.returncode: die(f"openssl could not start (\"openssl version\" exits {ver.returncode}). {NO_OPENSSL}")
