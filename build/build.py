@@ -15,10 +15,11 @@ Each Part, Requirement and Annex gets a page at https://datalicensingstandard.or
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
 the Markdown copies put together give back the sealed source byte for byte, and that the words of every page's
 sealed block equal the words of its section. Needs Python 3.12 or later, pandoc 3, pdftotext and openssl."""
-import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys, urllib.parse
+import argparse, datetime, hashlib, html, html.parser, json, re, shutil, subprocess, sys, urllib.parse
 from pathlib import Path
 
 SITE = "https://datalicensingstandard.org"
+SITE_HOST = SITE.removeprefix("https://")
 VENUE = "https://github.com/AndrewDelaurierWeeks/data-licensing-standard"
 VENUE_COMMIT = "de671fb7d37a0aff6b5c247635004bf6b41facec"
 V = "v0.1"
@@ -693,6 +694,34 @@ def footer_names_ok(doc, kind):
     heading = doc.count('</span>This edition of the standard</h2>')
     authority = doc.count("The sealed files are the authority for the standard's text:")
     return (heading, authority) == {"sheet": (1, 1), "profile": (1, 0)}.get(kind, (0, 0))
+# his letter of 2026-12-15, "From Part 5": one row in Part 5's record list, after "This section as sealed", links the sheet; no
+# other page links it, and the sitemap lists it
+SHEET_ROW = f'<dt>Score sheet</dt><dd><a href="{SHEET_PATH}">Score Sheet Ω</a></dd>\n'
+class _Hrefs(html.parser.HTMLParser):
+    """Every href of an <a> or <area> start tag, as the HTML parser reads it (entities decoded, any quotes, > inside a value)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True); self.refs = []
+    def handle_starttag(self, tag, attrs):
+        if tag in ("a", "area"): self.refs += [v for k, v in attrs if k == "href" and v is not None]
+    handle_startendtag = handle_starttag
+def sheet_links(doc, page_url):
+    """How many links on a page go to the score sheet: each <a> or <area> href, resolved against the page's own address, with its
+    percent escapes decoded and its query and fragment dropped, that lands on this site (on port 443, 80 or none) at /score-sheet,
+    /score-sheet/ or /score-sheet/index.html, dot segments resolved. A link to a place on the same page (an href that starts with #)
+    goes to no other page and is not counted."""
+    p = _Hrefs(); p.feed(doc); p.close()
+    n = 0
+    for ref in p.refs:
+        ref = ref.strip()
+        if ref.startswith("#"): continue
+        u = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, ref))
+        try: port = u.port
+        except ValueError: continue
+        path = urllib.parse.unquote(u.path)
+        if (u.scheme in ("http", "https") and (u.hostname or "") in (SITE_HOST, "www." + SITE_HOST) and port in (None, 80, 443)
+                and urllib.parse.urlsplit(urllib.parse.urljoin(SITE + "/", path)).path in (SHEET_PATH.rstrip("/"), SHEET_PATH, SHEET_PATH + "index.html")):
+            n += 1
+    return n
 # the weights of EB Garamond the sheet sets that site.css does not declare under that name, from the site's own files; the site
 # has no Inter 500 or 700 and no IBM Plex Mono 600 or 700, which the sheet also sets, so those fall to the nearest weight it has
 SHEET_FONTS = ('@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}\n'
@@ -882,6 +911,26 @@ def main():
                    (hd + au0, "other", False), (hd0 + au, "other", False)]
     if [footer_names_ok(d, k) for d, k, _ in names_cases] != [w for _, _, w in names_cases]:
         die("letter D's rule's own cases fail")
+    # the link rule's own cases (DR-5), counted from Part 4's address: none; the row; the row twice; the sheet's address relative,
+    # without its slash, with a fragment, with a query, as index.html, in full, in full without its slash, on www, in single quotes,
+    # unquoted, entity-encoded, in an <area>; and six that are not: the site's own stylesheet in a <link>, another host,
+    # /score-sheets/, a page below the sheet, Part 5, a place on the same page and another port; and five more that are: a percent
+    # escape, port 443, a > inside another attribute, a scheme-relative address and a dot segment. On the sheet's own page, a place
+    # on it is not counted and "./" is
+    p4 = f"{SITE}/{V}/part-4/"
+    link_cases = [("", 0), (SHEET_ROW, 1), (SHEET_ROW * 2, 2), ('<a href="../../score-sheet/">s</a>', 1), ('<a href="/score-sheet">s</a>', 1),
+                  ('<a class="x" href="/score-sheet/#t">s</a>', 1), ('<a href="/score-sheet/?q=1">s</a>', 1), ('<a href="/score-sheet/index.html">s</a>', 1),
+                  (f'<a href="{SITE}/score-sheet/">s</a>', 1), (f'<a href="{SITE}/score-sheet">s</a>', 1), ('<a href="https://www.datalicensingstandard.org/score-sheet/">s</a>', 1),
+                  ("<a href='/score-sheet/'>s</a>", 1), ("<a href=/score-sheet/>s</a>", 1), ('<a href="&#47;score-sheet&#47;">s</a>', 1),
+                  ('<area href="/score-sheet/">', 1), ('<link rel="stylesheet" href="/assets/score-sheet.0000000000.css">', 0),
+                  ('<a href="https://example.org/score-sheet/">s</a>', 0), ('<a href="/score-sheets/">s</a>', 0), ('<a href="/score-sheet/x/">s</a>', 0),
+                  (f'<a href="/{V}/part-5/">s</a>', 0), ('<a href="#main">s</a>', 0), ('<a href="/score%2Dsheet/">s</a>', 1),
+                  ('<a href="https://datalicensingstandard.org:443/score-sheet/">s</a>', 1), ('<a title="a>b" href="/score-sheet/">s</a>', 1),
+                  ('<a href="//datalicensingstandard.org/score-sheet/">s</a>', 1), ('<a href="/v0.1/../score-sheet/">s</a>', 1),
+                  ('<a href="https://datalicensingstandard.org:8443/score-sheet/">s</a>', 0)]
+    if ([sheet_links(d, p4) for d, _ in link_cases] != [want for _, want in link_cases]
+            or sheet_links('<a href="#main">s</a><a href="./">s</a>', f"{SITE}{SHEET_PATH}") != 1):
+        die("the link rule's own cases fail")
     if not pins_ok(__doc__, V032_COMMIT, VENUE_COMMIT):
         d_venue, d_sealed, d_words = described(__doc__)
         die(f"the description at the top of build/build.py names venue commit {', '.join(d_venue) or 'none'} and sealed commit "
@@ -1176,7 +1225,7 @@ def main():
 <dt>Address</dt><dd><a href="{addr}">{addr}</a></dd>
 <dt>Links</dt><dd>The links on requirement, Part, Annex and question numbers are added by this site; the words of the sealed text are unchanged.</dd>
 <dt>This section as sealed</dt><dd><a href="/{V}/{sid}.md">/{V}/{sid}.md</a>, its bytes in the sealed source <a href="/{SRC}">{SRC}</a>, SHA-256 <span class="hash">{h}</span></dd>
-</dl>
+{SHEET_ROW if sid == "part-5" else ""}</dl>
 {pn}"""
         title = f"{nav_title(kind, num, t)} · {fm['short_name']} {V}"
         lead = first_sentence(text)
@@ -1911,7 +1960,7 @@ def main():
     (out / "404.html").write_text(page(title=f"Not found · {fm['short_name']} {V}", desc="Nothing is published at this address.",
                                        path="/404.html", body=nf, fm=fm, robots="noindex, follow"))
 
-    # 8. his score sheet, a page of its own (his letter of 2026-12-14; see SHEET_FILE): no link to it yet, by the same letter
+    # 8. his score sheet, a page of its own (his letter of 2026-12-14; see SHEET_FILE), linked from Part 5 alone (see SHEET_ROW)
     try: sheet_src = (here.parent / SHEET_FILE).read_bytes()     # SHEET_FILE and SHEET_DATA are paths from the repository's top
     except OSError as x: die(f"{SHEET_FILE} could not be read ({x.strerror}); his letter C keeps the sheet's folder at the repository's top")
     if sha(sheet_src) != SHEET_SHA: die(f"{SHEET_FILE} is not the file he named (SHA-256 {SHEET_SHA})")
@@ -2071,9 +2120,10 @@ Sitemap: {SITE}/sitemap.xml
              f"- [The venue]({VENUE}): the same sealed files, commit {VENUE_COMMIT}", ""]
     (out / "llms.txt").write_text("\n".join(llms))
     (out / "llms-full.txt").write_bytes(md_bytes)                    # the sealed source, byte for byte, under the name AI tools look for
-    pages = ["/", f"/{V}/"] + [f"/{V}/{s}/" for s, *_ in toc] + ["/schema/", "/verify/", "/colophon/", "/security-elements/", BP_PATH]
+    pages = ["/", f"/{V}/"] + [f"/{V}/{s}/" for s, *_ in toc] + ["/schema/", "/verify/", "/colophon/", "/security-elements/", BP_PATH, SHEET_PATH]
     files = [f"/{SRC}", "/TDLS-AI-v0.1.pdf", f"/{SCHEMA_DIR}/tdls-ai-vendor-declaration.schema.json"]
-    lastmod = lambda u: SCHEMA_CHANGED if u == "/schema/" else CHANGED if u in ("/", f"/{V}/", BP_PATH) else BUILD_DATE
+    lastmod = lambda u: (SCHEMA_CHANGED if u == "/schema/" else CHANGED if u in ("/", f"/{V}/", BP_PATH) else SHEET_CHANGED if u == SHEET_PATH
+                         else BUILD_DATE)
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{BP_CHANGED if u == BP_PATH else lastmod(u)}</lastmod></url>\n" for u in pages)
                                      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-11-24</lastmod></url>\n" for u in files)
@@ -2124,6 +2174,11 @@ Sitemap: {SITE}/sitemap.xml
         elif f == out / SHEET_PATH.strip("/") / "index.html":
             if n_script != 1 or t.count(SHEET_HEAD) != 1: die(f"{f}: the score sheet's page carries a script or stylesheet other than its own")
         elif n_script or "score-sheet." in t: die(f"{f}: a script, or the score sheet's stylesheet")
+        # "From Part 5" (lettered 2026-12-15): the one link to the sheet is the row on Part 5's record list
+        rel = f.relative_to(out).as_posix()
+        row = 1 if rel == f"{V}/part-5/index.html" else 0
+        if t.count(SHEET_ROW) != row or sheet_links(t, f"{SITE}/{rel.removesuffix('index.html')}") != row:
+            die(f"{f}: a link to the score sheet other than the row on Part 5's record list, or that row missing from Part 5")
         for tag in re.findall(r"<(?:img|link|iframe|source|video|audio|embed|object)\b[^>]*>", t):
             for u in re.findall(r'(?:src|href)="([^"]+)"', tag):
                 if u.startswith("/") or u.startswith(SITE + "/"): continue
