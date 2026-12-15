@@ -722,10 +722,15 @@ def sheet_links(doc, page_url):
                 and urllib.parse.urlsplit(urllib.parse.urljoin(SITE + "/", path)).path in (SHEET_PATH.rstrip("/"), SHEET_PATH, SHEET_PATH + "index.html")):
             n += 1
     return n
-# the weights of EB Garamond the sheet sets that site.css does not declare under that name, from the site's own files; the site
-# has no Inter 500 or 700 and no IBM Plex Mono 600 or 700, which the sheet also sets, so those fall to the nearest weight it has
+# the faces his file asks Google for that site.css does not declare, declared in the sheet's stylesheet alone: EB Garamond 400 and
+# 600 from the site's own files, and, by his letter of 2026-12-15 "Add the three faces", Inter 500 and 700 and IBM Plex Mono 600, from
+# the packages the site's faces of those families came from, @fontsource/inter 5.2.5 and @fontsource/ibm-plex-mono 5.2.5, whose
+# files of the site's faces equal the site's byte for byte; his file asks for no IBM Plex Mono 700, so mono text set at 700 uses 600
 SHEET_FONTS = ('@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}\n'
-               '@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2")}\n')
+               '@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2")}\n'
+               '@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}\n'
+               '@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}\n'
+               '@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}\n')
 
 def split_selectors(s):
     """A selector list split at its top-level commas (a comma inside parentheses or brackets stays)."""
@@ -791,7 +796,7 @@ def scope_css(css):
 def cut_sheet(src, head_lines, edits):
     """His file cut into the page's markup, its stylesheet and its script, with the changes from SHEET_DATA applied. Every other change the cut
     makes is listed here: the head's five lines are left out (the page has the site's head, the site's fonts in place of
-    Google's, with two faces of EB Garamond declared from the site's own files); his main element becomes a div; each inline style
+    Google's, with five faces declared in the sheet's stylesheet alone: see SHEET_FONTS); his main element becomes a div; each inline style
     attribute, and each style the script sets through its el() helper, becomes a class whose rule ends the stylesheet; the
     stylesheet loses its comments and is scoped to main.sheet,
     opens with a rule that keeps the site's stylesheet out of the sheet, and ends with one that keeps the site's header and footer off the
