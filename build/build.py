@@ -636,7 +636,7 @@ def no_openssl(x):
 SHEET_FILE = "sheet/Sheet-Omega-Sovereign-Ledger-2026-12-13.html"
 SHEET_SHA = "e0c1448d5dd402144fd6c69d20d30c6538db046001378a102e8a714d9f02c498"
 SHEET_PATH = "/score-sheet/"
-SHEET_CHANGED = "2026-12-14"    # the date the page was made
+SHEET_CHANGED = "2026-12-15"    # the date the page's text last changed (his letters of 2026-12-15)
 # his letter of 2026-12-15, "Strings beside his file": the five lines of his file's head that the cut leaves out, and each change
 # his letters make to his file, are kept in sheet/ beside his file, where the README states no license; this script holds
 # none of them

@@ -12,6 +12,186 @@
    "why": "His second letter of 2026-12-13, \"As built, with the new names\": the edition note names the features by their new names.",
    "old": "Edition Ω Sovereign Ledger adds offline verification, integrity guardrails, local multi-vendor vault comparison, cure-memo drafting, and print-mirror archival.",
    "new": "Edition Ω Sovereign Ledger adds offline verification, checks of the buyer's entries, local multi-vendor vault comparison, vendor-memo drafting, and print-mirror archival."
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-02: the hash panel names no requirement beside its match.",
+   "old": "Offline R1 / R5 SHA-256 Recomputer",
+   "new": "Offline SHA-256 Recomputer"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-02.",
+   "old": "   11. OFFLINE SHA-256 FILE VERIFIER (R1 / R5)\n",
+   "new": "   11. OFFLINE SHA-256 FILE VERIFIER\n"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-03: a row with no tier, in the items for the vendor.",
+   "old": "\"Awaiting complete vendor response / verification.\"",
+   "new": "\"No tier recorded.\""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-04: the vendor memo's opening.",
+   "old": "`We completed an intake review of the delivery above under",
+   "new": "`We scored the delivery above under"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-05: the alert counts and the row note.",
+   "old": ">0 Integrity Alerts</button>",
+   "new": ">0 Check Alerts</button>"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-05: the alert counts and the row note.",
+   "old": "title: \"Integrity alert on this row\"",
+   "new": "title: \"Check alert on this row\""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-05: the alert counts and the row note.",
+   "old": "\"0 Integrity Alerts\" : `${alerts.length} Integrity Alert${",
+   "new": "\"0 Check Alerts\" : `${alerts.length} Check Alert${"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-06: the label above the memo and the summary, cut; the heading after it stays.",
+   "old": "        <span class=\"l\">Actionable Procurement Output Generator</span>\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-07: the summary for counsel.",
+   "old": "`## Key Risk & Evidence Summary`",
+   "new": "`## Evidence Summary`"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-08: R4's and R10's not met option.",
+   "old": "i: \"Failed\"",
+   "new": "i: \"Not met\""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": ">Save to Vault</button>",
+   "new": ">Save to Comparison List</button>"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": "Local Multi-Vendor Comparison Vault (Kept in This Browser)",
+   "new": "Local Multi-Vendor Comparison List (Kept in This Browser)"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": ">Empty Vault</button>",
+   "new": ">Empty List</button>"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": "to local comparison vault (",
+   "new": "to local comparison list ("
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": "from comparison vault.`",
+   "new": "from comparison list.`"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": "saved in your browser vault yet.",
+   "new": "saved in your browser yet."
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": "title: \"Remove from vault\" }",
+   "new": "title: \"Remove from list\" }"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-09: the saved list's seven labels and messages, and the selector that follows its button's title.",
+   "old": "button[title=\"Remove from vault\"]",
+   "new": "button[title=\"Remove from list\"]"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-10: the reviewer field and its print line.",
+   "old": "placeholder=\"Optional countersign\"",
+   "new": "placeholder=\"Optional\""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-10: the reviewer field and its print line.",
+   "old": "${s.reviewed_by || \"[Pending Counsel Countersignature]\"}",
+   "new": "${s.reviewed_by || NR}"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-11: the box for an answer of unknown.",
+   "old": "'Vendor gave an answer of \"unknown\" (fails suggested threshold)'",
+   "new": "'Vendor gave an answer of \"unknown\"'"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-12: the masthead.",
+   "old": "<span>Edition Ω · The Sovereign Ledger</span>",
+   "new": "<span>Score Sheet Ω · The Sovereign Ledger</span>"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-13: the summary's checks line.",
+   "old": "[\"- Zero internal consistency contradictions detected.\"]",
+   "new": "[\"- None.\"]"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-14: the export message.",
+   "old": "), ready for Counsel reload or archival.`",
+   "new": ").`"
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-15: the placeholder of R11's note when R11 is marked N/A.",
+   "old": "\"Required: record the search confirming none of the three classes apply\"",
+   "new": "\"Required: record the search supporting that none of the three classes apply\""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "  <!-- Offline Client-Side SHA-256 Verification Drawer -->\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "<!-- Multi-Vendor Portfolio Vault Modal -->\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "<!-- Vendor Cure Memo & Counsel Brief Modal -->\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   1. CANONICAL TDLS-AI v0.1 SPECIFICATION & CRYPTOGRAPHIC PRIMITIVES\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   3. STATE READ / WRITE & NORMATIVE PART 5 SCORING ENGINE\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   4. FORENSIC CROSS-RULE INTEGRITY LINTER (NON-BLOCKING)\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   5. CANONICAL EXPORT RECORD & CRYPTOGRAPHIC SEAL\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "    // Synchronized E-Discovery Print-Mirror DOM\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   8. EXPORTERS (SEALED JSON + FORMULA-SAFE CSV)\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   9. MULTI-VENDOR PORTFOLIO VAULT & COMPARISON MATRIX\n",
+   "new": ""
+  },
+  {
+   "why": "His letter of 2026-12-15, \"All as recommended\", finding N-17: eleven comment lines in the served markup and script, cut.",
+   "old": "   10. VENDOR CURE MEMO & EXECUTIVE COUNSEL BRIEF GENERATOR\n",
+   "new": ""
   }
  ]
 }

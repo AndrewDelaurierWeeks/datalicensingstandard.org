@@ -3,7 +3,6 @@
 /* F-1 to F-10 as recommended (his letter of 2026-12-11, "All as recommended") */
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   1. CANONICAL TDLS-AI v0.1 SPECIFICATION & CRYPTOGRAPHIC PRIMITIVES
    ═══════════════════════════════════════════════════════════════════════════ */
 const SRC = "e2a4c2f89cb919f0757333c8b96200dd389d23674a35e627c2e5e4cc4ae29ea1";
 const KEY_STATE = "tdls-ai-v0.1-sovereign-ledger-active";
@@ -162,7 +161,7 @@ function buildUI() {
       el("a", { href: "#" + q.id, "data-nav": q.id }, [
         el("span", { class: "id", text: q.id }),
         el("span", { text: q.name }),
-        el("span", { class: "wdot", title: "Integrity alert on this row" }),
+        el("span", { class: "wdot", title: "Check alert on this row" }),
         el("span", { class: "chip", "data-chip": q.id })
       ])
     ]));
@@ -170,7 +169,7 @@ function buildUI() {
     const opts = q.kind === "met"
       ? [
           { v: "met", b: "met", i: "Satisfied", em: "= 3", w2: true },
-          { v: "notmet", b: "not met", i: "Failed", em: "= 0", w2: true },
+          { v: "notmet", b: "not met", i: "Not met", em: "= 0", w2: true },
           ...(q.na ? [{ v: "NA", b: "N/A", i: "Excluded", em: "excl.", w2: true }] : [])
         ]
       : [
@@ -259,7 +258,7 @@ function buildUI() {
       el("div", { class: "meta-foot" }, [
         ...(q.unknown ? [el("label", { class: "chk unk" }, [
           el("input", { type: "checkbox", name: q.id + "-unknown" }),
-          el("span", { text: 'Vendor gave an answer of "unknown" (fails suggested threshold)' })
+          el("span", { text: 'Vendor gave an answer of "unknown"' })
         ])] : [el("span")]),
         el("span", { class: "why", "data-o": q.id + "-why" })
       ]),
@@ -271,7 +270,6 @@ function buildUI() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   3. STATE READ / WRITE & NORMATIVE PART 5 SCORING ENGINE
    ═══════════════════════════════════════════════════════════════════════════ */
 const TEXT_KEYS = ["vendor", "delivery", "declaration_id", "manifest_hash", "thresholds_own", "scored_by", "date", "reviewed_by", "review_date", "custody_ref"];
 
@@ -365,7 +363,6 @@ function evalConditions(s, res) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   4. FORENSIC CROSS-RULE INTEGRITY LINTER (NON-BLOCKING)
    ═══════════════════════════════════════════════════════════════════════════ */
 function runLinter(s, x) {
   const alerts = [];
@@ -401,7 +398,6 @@ function runLinter(s, x) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   5. CANONICAL EXPORT RECORD & CRYPTOGRAPHIC SEAL
    ═══════════════════════════════════════════════════════════════════════════ */
 function buildRecord(s, x) {
   const core = {
@@ -506,7 +502,7 @@ function paint() {
     const noteEl = $(`[name="${q.id}-note"]`);
     if (noteEl) {
       noteEl.placeholder = o.status === "na"
-        ? (q.id === "R11" ? "Required: record the search confirming none of the three classes apply" : "Required: state the reason this requirement does not apply")
+        ? (q.id === "R11" ? "Required: record the search supporting that none of the three classes apply" : "Required: state the reason this requirement does not apply")
         : "Record evidence references, sample details, or rationale";
     }
 
@@ -519,7 +515,6 @@ function paint() {
     const navA = $(`[data-nav="${q.id}"]`);
     if (navA) navA.classList.toggle("has-alert", alertRows.has(q.id));
 
-    // Synchronized E-Discovery Print-Mirror DOM
     const pr = $(`[data-print-row="${q.id}"]`);
     if (pr) {
       const parts = [
@@ -580,7 +575,7 @@ function paint() {
 
   const critCount = alerts.filter((a) => a.sev === "critical").length;
   const lintPill = $("[data-lint-pill]");
-  lintPill.textContent = alerts.length === 0 ? "0 Integrity Alerts" : `${alerts.length} Integrity Alert${alerts.length > 1 ? "s" : ""}`;
+  lintPill.textContent = alerts.length === 0 ? "0 Check Alerts" : `${alerts.length} Check Alert${alerts.length > 1 ? "s" : ""}`;
   lintPill.className = "lint-pill" + (critCount ? " has-err" : alerts.length ? " has-warn" : "");
   const lintPanel = $("[data-lint-panel]");
   lintPanel.hidden = alerts.length === 0;
@@ -791,7 +786,6 @@ function importJSONText(text) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   8. EXPORTERS (SEALED JSON + FORMULA-SAFE CSV)
    ═══════════════════════════════════════════════════════════════════════════ */
 function downloadFile(name, text, type) {
   const a = document.createElement("a");
@@ -814,7 +808,7 @@ const csvCell = (v) => {
 function exportJSON() {
   const { s, rec } = paint();
   downloadFile(fileStem(s) + ".json", JSON.stringify(rec, null, 2) + "\n", "application/json");
-  say(`Exported JSON (record SHA-256 ${rec.record_sha256.slice(0, 12)}), ready for Counsel reload or archival.`, "ok");
+  say(`Exported JSON (record SHA-256 ${rec.record_sha256.slice(0, 12)}).`, "ok");
 }
 
 function exportCSV() {
@@ -833,7 +827,6 @@ function exportCSV() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   9. MULTI-VENDOR PORTFOLIO VAULT & COMPARISON MATRIX
    ═══════════════════════════════════════════════════════════════════════════ */
 function loadVault() {
   try { const v = JSON.parse(localStorage.getItem(KEY_VAULT) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; }
@@ -854,7 +847,7 @@ function upsertCurrentToVault() {
   const idx = vault.findIndex((e) => e.id === id);
   if (idx >= 0) vault[idx] = entry; else vault.unshift(entry);
   saveVault(vault);
-  say(`Saved "${s.vendor || "Unnamed vendor"}" to local comparison vault (${vault.length} total).`, "ok");
+  say(`Saved "${s.vendor || "Unnamed vendor"}" to local comparison list (${vault.length} total).`, "ok");
   if (!$('[data-modal="vault"]').hidden) renderVaultModal();
 }
 function seedDemoVault() {
@@ -886,7 +879,7 @@ function renderVaultModal() {
   const vault = loadVault();
   body.textContent = "";
   if (!vault.length) {
-    body.append(el("p", { class: "inl-js-1", text: 'No vendor deliveries saved in your browser vault yet. Click "Save / Update Current Vendor" to store the active scoring sheet, or click "Seed Demo Comparison" to preview a 2-vendor matrix.' }));
+    body.append(el("p", { class: "inl-js-1", text: 'No vendor deliveries saved in your browser yet. Click "Save / Update Current Vendor" to store the active scoring sheet, or click "Seed Demo Comparison" to preview a 2-vendor matrix.' }));
     return;
   }
   const tbl = el("table", { class: "vault-table" });
@@ -919,12 +912,12 @@ function renderVaultModal() {
       writeState(entry.state);
       paint();
       closeModals();
-      say(`Loaded "${entry.state.vendor || "Unnamed vendor"}" from comparison vault.`, "ok");
+      say(`Loaded "${entry.state.vendor || "Unnamed vendor"}" from comparison list.`, "ok");
     });
-    const delBtn = el("button", { type: "button", class: "chip-btn", text: "×", title: "Remove from vault" });
+    const delBtn = el("button", { type: "button", class: "chip-btn", text: "×", title: "Remove from list" });
     delBtn.addEventListener("click", () => {
       const v = loadVault(); v.splice(idx, 1); saveVault(v); renderVaultModal();
-      const dels = $$('[data-vault-body] button[title="Remove from vault"]');
+      const dels = $$('[data-vault-body] button[title="Remove from list"]');
       (dels[Math.min(idx, dels.length - 1)] || $('[data-modal="vault"] [data-close-modal]')).focus();
     });
 
@@ -963,7 +956,6 @@ function exportVaultCSV() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   10. VENDOR CURE MEMO & EXECUTIVE COUNSEL BRIEF GENERATOR
    ═══════════════════════════════════════════════════════════════════════════ */
 let activeMemoTab = "cure";
 
@@ -992,7 +984,7 @@ function generateMemo(kind) {
       ``,
       `Dear ${vendor} Data Licensing & Legal Team,`,
       ``,
-      `We completed an intake review of the delivery above under The Data Licensing Standard for AI (TDLS-AI) v0.1 Part 5.${notMetConds.length || cappedRows.length || lowerRows.length || unknownRows.length || failedBinary.length || openRows.length ? " The sheet records the following items:" : ""}`,
+      `We scored the delivery above under The Data Licensing Standard for AI (TDLS-AI) v0.1 Part 5.${notMetConds.length || cappedRows.length || lowerRows.length || unknownRows.length || failedBinary.length || openRows.length ? " The sheet records the following items:" : ""}`,
       ``
     ];
 
@@ -1040,7 +1032,7 @@ function generateMemo(kind) {
 
     if (openRows.length) {
       out.push(`## 6. Pending / Open Requirements (${openRows.length})`);
-      openRows.forEach((q) => out.push(`- **${q.id} (${q.name})**: ${x.res[q.id].why || "Awaiting complete vendor response / verification."}`));
+      openRows.forEach((q) => out.push(`- **${q.id} (${q.name})**: ${x.res[q.id].why || "No tier recorded."}`));
       out.push(``);
     }
 
@@ -1065,7 +1057,7 @@ function generateMemo(kind) {
     `Score: ${x.total} of ${x.maximum} | Applicable: ${x.applicable}/12 | Assertion Caps: ${x.assertions} | Open: ${x.open}`,
     `Threshold Basis: ${THRESH[s.thresholds]}${s.thresholds === "own" && s.thresholds_own ? " (" + s.thresholds_own + ")" : ""}`,
     ``,
-    `## Key Risk & Evidence Summary`,
+    `## Evidence Summary`,
     ...REQ.filter((q) => x.res[q.id].status !== "na").map((q) => {
       const r = s.rows[q.id], o = x.res[q.id];
       const tag = o.status === "open" ? "OPEN" : o.capped ? "0 [CAPPED]" : `${SHOW[o.eff]} (${o.points}/3)`;
@@ -1076,7 +1068,7 @@ function generateMemo(kind) {
     ...(REQ.filter((q) => x.res[q.id].status === "na").map((q) => `- **${q.id} ${q.name}**: N/A: ${s.rows[q.id].note.trim() || "[MISSING RATIONALE]"}`) || ["None"]),
     ``,
     `## Checks of the buyer's entries (${alerts.length})`,
-    ...(alerts.length ? alerts.map((a) => `- [${a.sev.toUpperCase()} · ${a.row}] ${a.msg}`) : ["- Zero internal consistency contradictions detected."]),
+    ...(alerts.length ? alerts.map((a) => `- [${a.sev.toUpperCase()} · ${a.row}] ${a.msg}`) : ["- None."]),
     ``,
     `## Sign-off and record`,
     `- Declaration ID: ${s.declaration_id || NR}`,
@@ -1084,7 +1076,7 @@ function generateMemo(kind) {
     `- Record SHA-256: ${rec.record_sha256}`,
     `- TDLS-AI v0.1 Source SHA-256: ${SRC}`,
     `- Scored by: ${s.scored_by || NR} (${s.date || "date " + NR})`,
-    `- Reviewed by (Counsel): ${s.reviewed_by || "[Pending Counsel Countersignature]"} (${s.review_date || "date " + NR})`,
+    `- Reviewed by (Counsel): ${s.reviewed_by || NR} (${s.review_date || "date " + NR})`,
     ``,
     `Part 5: "The sheet records what a vendor supplied and how the buyer scored it under this document; what a completed sheet means in law is for the buyer's counsel and the court."`
   ];
@@ -1097,7 +1089,7 @@ function renderMemoModal() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   11. OFFLINE SHA-256 FILE VERIFIER (R1 / R5)
+   11. OFFLINE SHA-256 FILE VERIFIER
    ═══════════════════════════════════════════════════════════════════════════ */
 async function hashLocalFile(file) {
   if (!file) return;
