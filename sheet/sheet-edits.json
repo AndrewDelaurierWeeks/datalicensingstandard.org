@@ -1,0 +1,17 @@
+{
+ "file": "Sheet-Omega-Sovereign-Ledger-2026-12-13.html",
+ "head": [
+  "<meta charset=\"utf-8\">",
+  "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+  "<title>TDLS-AI v0.1 · Score Sheet Ω · The Sovereign Ledger</title>",
+  "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
+  "<link href=\"https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">"
+ ],
+ "edits": [
+  {
+   "why": "His second letter of 2026-12-13, \"As built, with the new names\": the edition note names the features by their new names.",
+   "old": "Edition Ω Sovereign Ledger adds offline verification, integrity guardrails, local multi-vendor vault comparison, cure-memo drafting, and print-mirror archival.",
+   "new": "Edition Ω Sovereign Ledger adds offline verification, checks of the buyer's entries, local multi-vendor vault comparison, vendor-memo drafting, and print-mirror archival."
+  }
+ ]
+}

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>TDLS-AI v0.1 · Score Sheet Ω · The Sovereign Ledger</title>
+<meta name="description" content="One sheet per vendor per delivery. Score each requirement at the tier the evidence supports. The thresholds are the buyer&#x27;s to set; two suggested thresholds are shown as a starting point.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="author" content="Andrew Delaurier Weeks">
+<meta name="keywords" content="TDLS-AI, AI training data, training data, data licensing, vendor questionnaire, scoring sheet, procurement, request for proposal, diligence, provenance, chain of custody, consent basis, de-identification, synthetic data, human data, sensor records, evaluation data, contamination, RL environment, reinforcement learning, deletion, evidence package, attestation, health data, financial and payment data, brokers, marketplaces, JSON Schema, vendor declaration, RFC 3161">
+<link rel="canonical" href="https://datalicensingstandard.org/score-sheet/">
+<meta name="format-detection" content="telephone=no">
+<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.8158d78f27.css" integrity="sha384-z70eZmx8aD9qsI7wBPtaTc+EFSMwLoN6pQI1Ql3ualLyyqR9yw3Qbk8MB0OCTWPC">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:site_name" content="The Data Licensing Standard for AI (TDLS-AI)">
+<meta property="og:title" content="TDLS-AI v0.1 · Score Sheet Ω · The Sovereign Ledger">
+<meta property="og:description" content="One sheet per vendor per delivery. Score each requirement at the tier the evidence supports. The thresholds are the buyer&#x27;s to set; two suggested thresholds are shown as a starting point.">
+<meta property="og:url" content="https://datalicensingstandard.org/score-sheet/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://datalicensingstandard.org/assets/og.b0be0e86c8.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Data Licensing Standard for AI: Requirements, evidence and scoring for AI training data vendors">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TDLS-AI v0.1 · Score Sheet Ω · The Sovereign Ledger">
+<meta name="twitter:description" content="One sheet per vendor per delivery. Score each requirement at the tier the evidence supports. The thresholds are the buyer&#x27;s to set; two suggested thresholds are shown as a starting point.">
+<meta name="twitter:image" content="https://datalicensingstandard.org/assets/og.b0be0e86c8.png">
+<meta name="twitter:image:alt" content="The Data Licensing Standard for AI: Requirements, evidence and scoring for AI training data vendors">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://datalicensingstandard.org/score-sheet/#webpage","url":"https://datalicensingstandard.org/score-sheet/","name":"TDLS-AI v0.1 · Score Sheet Ω · The Sovereign Ledger","description":"One sheet per vendor per delivery. Score each requirement at the tier the evidence supports. The thresholds are the buyer's to set; two suggested thresholds are shown as a starting point.","inLanguage":"en","isPartOf":{"@id":"https://datalicensingstandard.org/#website"},"about":{"@id":"https://datalicensingstandard.org/#standard"},"thumbnailUrl":"https://datalicensingstandard.org/assets/og.b0be0e86c8.png","dateModified":"2026-12-14","breadcrumb":{"@id":"https://datalicensingstandard.org/score-sheet/#breadcrumb"}},{"@type":"WebSite","@id":"https://datalicensingstandard.org/#website","url":"https://datalicensingstandard.org/","name":"The Data Licensing Standard for AI","alternateName":"TDLS-AI v0.1","inLanguage":"en","publisher":{"@id":"https://datalicensingstandard.org/colophon/#about-the-author"}},{"@type":"BreadcrumbList","@id":"https://datalicensingstandard.org/score-sheet/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://datalicensingstandard.org/"},{"@type":"ListItem","position":2,"name":"Score Sheet Ω","item":"https://datalicensingstandard.org/score-sheet/"}]},{"@type":"CreativeWork","@id":"https://datalicensingstandard.org/#standard","name":"The Data Licensing Standard for AI","alternateName":["TDLS-AI","TDLS-AI v0.1"],"url":"https://datalicensingstandard.org/","version":"0.1","datePublished":"2026-11-24","author":{"@id":"https://datalicensingstandard.org/colophon/#about-the-author"},"publishingPrinciples":{"@type":"CreativeWork","name":"Conflict disclosure","url":"https://datalicensingstandard.org/v0.1/part-0/#conflict-disclosure","text":"Conflict disclosure. The author expects to perform attestation work of the kind Requirement 4 describes through a practice of his own, described in Part 6, and states its rules there; he is also building other businesses in this market, whose work Part 6, rule 3 bars the practice from attesting. Requirement 4 is met by any independent party, including existing audit and assurance firms; no attester receives preference under this document, and the author's own practice is subject to Part 5 like any other. Those other businesses may supply evidence of kinds this document names, among them logs and receipts of the form R9's M line names. Evidence is scored on the tier line it meets, whoever supplied it, and no source of evidence receives preference under this document."}},{"@type":"Person","@id":"https://datalicensingstandard.org/colophon/#about-the-author","name":"Andrew Delaurier Weeks","url":"https://datalicensingstandard.org/colophon/#about-the-author"}]}</script>
+<link rel="stylesheet" href="/assets/score-sheet.25aff53fdc.css" integrity="sha384-AFzglr1bRGsYQhC9YTqG+EoYBdVF1mfG7CB9vX4qOQ+5BjMHZsDWLSiDY6hxWcJS">
+<script src="/assets/score-sheet.c42a7bb226.js" integrity="sha384-HkyEoBvjnkJO9SPygKRKVdJXYw0qy8h/TvpN1JLaJ9ei0wbhTDozGWdi3+OcHkR+" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="site">
+<a class="brand" href="/" aria-label="TDLS-AI v0.1, The Data Licensing Standard for AI, home"><span class="mk" aria-hidden="true"></span><span>TDLS-AI v0.1</span></a>
+<nav class="top" aria-label="Site"><a href="/v0.1/">Contents</a><a href="/v0.1/part-4/">Questions</a><a href="/v0.1/part-5/">Scoring</a><a href="/binding-profile/v1.0/"><span class="nw">Binding </span>Profile</a><a href="/schema/">Schema</a><a href="/verify/">Verify</a><a href="/security-elements/">Security<span class="nw"> elements</span></a><a href="/colophon/">Colophon</a><a href="/TDLS-AI-v0.1.pdf" class="pdf">PDF</a></nav>
+</header>
+<main id="main" class="sheet">
+<span class="vh" aria-live="polite" data-live></span>
+
+<header class="masthead" data-dropzone>
+  <div class="w">
+    <div class="top-strip">
+      <span>TDLS-AI v0.1 · Part 5 + Part 3 · <strong>Source SHA-256 e2a4c2f89cb919f0</strong></span>
+      <span class="inl-1">
+        <span>Edition Ω · The Sovereign Ledger</span>
+        <span class="seal-pill" title="SHA-256 of the record this sheet exports"><i></i>Record SHA-256 <span data-o="seal-short"></span></span>
+      </span>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>The scoring sheet</h1>
+        <p class="lead">One sheet per vendor per delivery. Score each requirement at the tier the evidence supports. The thresholds are the buyer's to set; two suggested thresholds are shown as a starting point.</p>
+        <p class="lead-note">Drop any Data Raisonné or saved Sheet JSON here to load. Files you load are read in this browser only.</p>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn" data-act="import" title="Import Data Raisonné CLI output OR a previously exported TDLS-AI Scoring Sheet JSON">Import JSON</button>
+        <input type="file" accept="application/json,.json" data-file hidden>
+        <button type="button" class="btn btn-emerald" data-act="vault-save">Save to Vault</button>
+        <button type="button" class="btn" data-act="vault-open">Compare <span class="btn-badge" data-o="vault-count">0</span></button>
+        <button type="button" class="btn" data-act="memo">Vendor Memo</button>
+        <button type="button" class="btn btn-primary" data-act="json">Export JSON</button>
+        <button type="button" class="btn" data-act="csv">Export CSV</button>
+        <button type="button" class="btn" data-act="print">Print / PDF</button>
+        <button type="button" class="btn btn-ghost" data-act="clear">Clear</button>
+      </div>
+    </div>
+
+    <section class="rec" aria-label="Delivery metadata">
+      <label class="field">
+        <span class="l">Vendor</span>
+        <input type="text" name="vendor" autocomplete="off" spellcheck="false" placeholder="Vendor legal name">
+      </label>
+      <label class="field">
+        <span class="l">Delivery</span>
+        <input type="text" name="delivery" autocomplete="off" spellcheck="false" placeholder="Dataset / RL env delivery ID & date">
+      </label>
+      <label class="field">
+        <span class="l">Declaration ID</span>
+        <input type="text" name="declaration_id" autocomplete="off" spellcheck="false" class="mono-in" placeholder="ID or declaration SHA-256">
+      </label>
+      <div class="field">
+        <div class="field-head">
+          <label class="l" for="manifest-hash">Manifest hash</label>
+          <button type="button" class="hash-link" data-act="toggle-verifier">Verify Hash</button>
+        </div>
+        <textarea name="manifest_hash" id="manifest-hash" rows="1" class="mono-in" autocomplete="off" spellcheck="false" placeholder="64-hex SHA-256"></textarea>
+        <span class="hash-hint" data-o="hash-hint"></span>
+      </div>
+      <div class="field">
+        <span class="l">De-identification claim made</span>
+        <span class="seg pill-dark" role="radiogroup" aria-label="De-identification claim made">
+          <label><input type="radio" name="deid_claim" value="yes"><span>Yes</span></label>
+          <label><input type="radio" name="deid_claim" value="no"><span>No</span></label>
+        </span>
+      </div>
+    </section>
+
+    <div class="print-only print-meta-grid" data-print-meta></div>
+    <p class="imp-bar" data-imp></p>
+  </div>
+
+  <!-- Offline Client-Side SHA-256 Verification Drawer -->
+  <section class="verifier" data-verifier hidden aria-label="Local SHA-256 file verifier">
+    <div class="w">
+      <div class="verifier-grid">
+        <div>
+          <span class="l inl-2">Offline R1 / R5 SHA-256 Recomputer (Zero bytes uploaded)</span>
+          <label class="drop-zone" data-hash-drop>
+            <span data-hash-label>Click or drop delivery manifest / file here to compute SHA-256 locally</span>
+            <span class="inl-3">Browse</span>
+            <input type="file" data-hash-file hidden>
+          </label>
+        </div>
+        <div>
+          <span class="l inl-2">Computed SHA-256 vs. Declared Manifest Hash</span>
+          <div class="verifier-out">
+            <span data-hash-computed>No file hashed yet.</span>
+            <span class="match-tag neutral" data-hash-match>Idle</span>
+          </div>
+        </div>
+        <div class="inl-4">
+          <button type="button" class="btn" data-act="hash-apply">Use as Manifest Hash</button>
+          <button type="button" class="btn btn-ghost" data-act="toggle-verifier">Close</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</header>
+
+<div class="toolbar-wrap">
+  <div class="w toolbar">
+    <div class="tool-group" role="group" aria-label="Density mode">
+      <span class="l inl-5">View</span>
+      <button type="button" class="chip-btn active" data-mode="guided">Guided (Part 3 Rules)</button>
+      <button type="button" class="chip-btn" data-mode="compact">Compact Dossier</button>
+    </div>
+    <div class="tool-group" role="group" aria-label="Requirement filter">
+      <span class="l inl-5">Filter</span>
+      <button type="button" class="chip-btn active" data-filter="all">All (12)</button>
+      <button type="button" class="chip-btn" data-filter="issues">Issues / Capped</button>
+      <button type="button" class="chip-btn" data-filter="open">Open</button>
+      <button type="button" class="chip-btn" data-filter="applicable">Applicable</button>
+      <button type="button" class="chip-btn" data-filter="na">N/A</button>
+    </div>
+    <button type="button" class="lint-pill" data-act="jump-lint" data-lint-pill>0 Integrity Alerts</button>
+  </div>
+</div>
+
+<div class="w">
+  <section class="legend" aria-label="Tier key">
+    <div class="leg-card"><div class="leg-head"><b>D</b><span class="l">Declared (= 1)</span></div><p>Declared (D): the vendor states the answer in writing, in the declaration (Annex A), and the statement is attributable to a named person at the vendor.</p></div>
+    <div class="leg-card m"><div class="leg-head"><b>M</b><span class="l">Measured (= 2)</span></div><p>Measured (M): the answer is backed by a measurement, made by the vendor or verified by the buyer: method, sample, date, who ran it, and what was left over.</p></div>
+    <div class="leg-card"><div class="leg-head"><b>A</b><span class="l">Attested (= 3)</span></div><p>Independently attested (A): a party independent of the vendor, of any de-identification or redaction provider, and of any broker or marketplace in the transaction, under a fee fixed before the result was known, attests the measurement and signs it.</p></div>
+    <div class="leg-card"><div class="leg-head"><b>0</b><span class="l">None / Assertion Cap</span></div><p>None = 0, D = 1, M = 2, A = 3 per requirement. R4 and R10 are scored met (3) or not met (0). An assertion recorded against any requirement caps that requirement at 0 until the vendor withdraws it or replaces it with a declared answer.</p></div>
+  </section>
+
+  <div class="workspace">
+    <aside class="rail" aria-label="Live score and navigation" data-verdict="">
+      <span class="l">Total &amp; Maximum (Applicable)</span>
+      <div class="rail-score-row">
+        <div class="rail-score tnum"><b data-o="total">0</b><span>of <span data-o="maximum">0</span></span></div>
+      </div>
+      <div class="meter"><i data-meter></i></div>
+      <div class="rail-counts tnum">
+        <span>App <b data-o="applicable">0</b>/12</span>
+        <span>Assert <b data-o="assertions">0</b></span>
+        <span>Open <b data-o="open">0</b></span>
+      </div>
+      <div class="rail-verdict" data-o="verdict">Open</div>
+      <ul class="mini-conds" data-mini-conds></ul>
+      <ol class="rail-nav" data-rail-nav></ol>
+      <a class="rail-jump" href="#closing">↓ Thresholds, Sign-off and Record</a>
+    </aside>
+
+    <div>
+      <section class="lint-panel" id="lint-panel" data-lint-panel hidden aria-label="Checks of the buyer's entries">
+        <div class="lint-panel-head">
+          <h3>Checks of the buyer's entries (Non-Blocking Review Alerts)</h3>
+          <span class="l" data-o="lint-summary"></span>
+        </div>
+        <ul class="lint-list" data-lint-list></ul>
+      </section>
+
+      <section class="ledger" data-ledger aria-label="TDLS-AI v0.1 Requirements R1 to R12"></section>
+    </div>
+  </div>
+</div>
+
+<section class="closing" id="closing" aria-label="Final reading, thresholds and sign-off">
+  <div class="w">
+    <div class="cg">
+      <div>
+        <span class="l">Total &amp; Maximum (Applicable Requirements)</span>
+        <div class="big-score tnum"><b data-o="total">0</b><span>of <span data-o="maximum">0</span></span></div>
+        <p class="counts tnum">
+          <span>Applicable <b data-o="applicable">0</b> of 12</span>
+          <span>Assertions <b data-o="assertions">0</b></span>
+          <span>Open <b data-o="open">0</b></span>
+        </p>
+        <div class="seal-box">
+          <strong>Record SHA-256</strong>
+          <span data-o="seal-full"></span>
+          <div class="src-hash">TDLS-AI v0.1 Source SHA-256: e2a4c2f89cb919f0757333c8b96200dd389d23674a35e627c2e5e4cc4ae29ea1</div>
+        </div>
+      </div>
+
+      <div data-verdict="">
+        <span class="l">Thresholds Used</span>
+        <div class="radio">
+          <span class="rl" role="radiogroup" aria-label="Thresholds used">
+            <label><input type="radio" name="thresholds" value="training"><span>Suggested, for a purchase intended for training a released model</span></label>
+            <label><input type="radio" name="thresholds" value="evaluation"><span>Suggested, for a purchase used in evaluation</span></label>
+            <label><input type="radio" name="thresholds" value="own"><span>The buyer's own</span></label>
+          </span>
+        </div>
+        <label class="own-wrap" data-own hidden>
+          <span class="l">The buyer's own thresholds</span>
+          <input type="text" name="thresholds_own" autocomplete="off" placeholder="State custom threshold policy">
+        </label>
+        <div class="print-only inl-6" data-print-thresh></div>
+        <p class="verdict-slab" data-o="verdict"></p>
+        <ul class="conds" data-conds></ul>
+      </div>
+
+      <div>
+        <span class="l">Sign-off and record</span>
+        <div class="sign-grid">
+          <label class="field"><span class="l">Scored by (Data Lead)</span><input type="text" name="scored_by" autocomplete="off" spellcheck="false" placeholder="Name / Role"></label>
+          <label class="field"><span class="l">Score Date</span><input type="date" name="date" autocomplete="off"></label>
+          <label class="field"><span class="l">Reviewed by (Counsel)</span><input type="text" name="reviewed_by" autocomplete="off" spellcheck="false" placeholder="Optional countersign"></label>
+          <label class="field"><span class="l">Review Date</span><input type="date" name="review_date" autocomplete="off"></label>
+          <label class="field span2"><span class="l">Custody / Matter Reference</span><input type="text" name="custody_ref" autocomplete="off" spellcheck="false" placeholder="e.g., Matter 2026-AI-041 / Counsel DMS path"></label>
+        </div>
+        <div class="print-only print-sign-box" data-print-sign></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="w ref-text" aria-label="Part 5 scoring rules and attribution">
+  <p><strong>Scoring.</strong> None = 0, D = 1, M = 2, A = 3 per requirement. R4 and R10 are scored met (3) or not met (0). Where a requirement carries a second tier paragraph for one form of delivery (the sensor-record block under R1, contributor agreements under R2) and the delivery contains that form, the requirement is scored at the lower of the two tiers reached, and the Notes column records both. The consent and de-identification records named in the sensor-record block's A line count toward R1 only; R2 and R3 are scored on their own tier lines. A sentence in a tier line that names a form (an environment run for the buyer, an RL environment sold or licensed for training) replaces, for that form, only the tier it names; the other tiers of the general line apply to that form as written. A requirement that does not apply to the delivery is recorded as N/A with the reason and is excluded from the total: R3 when nothing is described as de-identified and none of its paragraphs on synthetic data, sensor records or RL environments applies, R4 when no attestation is offered, R6 when no component contains or is derived from health information, R7 when the delivery is one-time and none of its sentences on RL environments or sensor records applies, R8 when the delivery is not intended for evaluation and none of its paragraphs on synthetic data or RL environments applies, R11 when no component contains or derives from any of its three classes and the search that supports that answer is recorded, R12 when the delivery contains no RL environment, or the buyer's agent runs only on systems the buyer controls and no trace or output leaves them. An assertion recorded against any requirement caps that requirement at 0 until the vendor withdraws it or replaces it with a declared answer. The answer to the last part of question 11 is recorded in the Notes column and changes no score.</p>
+  <p><strong>Suggested thresholds.</strong> For a purchase intended for training a released model: every applicable requirement at D or better, with no answer of "unknown" on R1 or R2; R1 and R5 at M or better; R3 at M or better where a de-identification claim is made, and at D or better where it applies without one; R4 met where it applies; R10 met; R11 at M or better where it applies. For a purchase used in evaluation: additionally R8 at M or better. A buyer may set its own thresholds; the sheet records the thresholds used beside the score.</p>
+  <p><strong>What the sheet is for.</strong> Comparison across vendors on the same questions; a record, kept where the buyer's counsel directs, of what was asked, what arrived and what was missing; and a record of the diligence performed, in a form a later reader can check. The sheet records what a vendor supplied and how the buyer scored it under this document; what a completed sheet means in law is for the buyer's counsel and the court.</p>
+  <p class="cite">From The Data Licensing Standard for AI (TDLS-AI) v0.1 (Weeks, 2026), CC BY 4.0. The thresholds, and the judgment on any dataset, are the buyer's; the document contains no legal advice.</p>
+</section>
+<p class="w ed-note">Edition Ω Sovereign Ledger adds offline verification, checks of the buyer's entries, local multi-vendor vault comparison, vendor-memo drafting, and print-mirror archival.</p>
+
+<!-- Multi-Vendor Portfolio Vault Modal -->
+<div class="modal-backdrop" data-modal="vault" hidden role="dialog" aria-modal="true" aria-label="Multi-vendor portfolio comparison">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="l">Local Multi-Vendor Comparison Vault (Kept in This Browser)</span>
+        <h2>Side-by-Side Vendor Matrix</h2>
+      </div>
+      <button type="button" class="btn btn-light" data-close-modal>Close (Esc)</button>
+    </div>
+    <div class="modal-body" data-vault-body></div>
+    <div class="modal-foot">
+      <div class="inl-7">
+        <button type="button" class="btn btn-dark-solid" data-act="vault-save">Save / Update Current Vendor</button>
+        <button type="button" class="btn btn-light" data-act="vault-demo">Seed Demo Comparison (2 Vendors)</button>
+      </div>
+      <div class="inl-7">
+        <button type="button" class="btn btn-light" data-act="vault-csv">Export Matrix CSV</button>
+        <button type="button" class="btn btn-light" data-act="vault-clear">Empty Vault</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vendor Cure Memo & Counsel Brief Modal -->
+<div class="modal-backdrop" data-modal="memo" hidden role="dialog" aria-modal="true" aria-label="Vendor memo and summary for counsel">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="l">Actionable Procurement Output Generator</span>
+        <h2>Vendor Memo &amp; Summary for Counsel</h2>
+      </div>
+      <button type="button" class="btn btn-light" data-close-modal>Close (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <div class="memo-tabs">
+        <button type="button" class="chip-btn active" data-memo-tab="cure">Items for the Vendor</button>
+        <button type="button" class="chip-btn" data-memo-tab="counsel">Summary for counsel</button>
+      </div>
+      <textarea class="memo-pre" data-memo-text readonly aria-label="Memo text"></textarea>
+    </div>
+    <div class="modal-foot">
+      <span class="l" data-memo-status>Generated deterministically from live scoring state</span>
+      <div class="inl-8">
+        <button type="button" class="btn btn-light" data-act="memo-copy">Copy Text</button>
+        <button type="button" class="btn btn-dark-solid" data-act="memo-download">Download .md</button>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="om" id="site-footer" aria-label="Site footer and edition record">
+<div class="om-hero"><div class="om-in">
+<div class="om-status"><span>TDLS-AI <span class="v">v0.1</span> &middot; Serial TDLS-AI 0000 0002 A &middot; Public draft for adoption</span>
+<span class="om-seal-pill">RFC&nbsp;3161 Sealed &middot; <time datetime="2026-11-24">2026-11-24</time></span></div>
+<p class="om-line">Requirements, evidence and scoring for AI training data vendors.</p>
+<nav class="om-doors" aria-label="Primary actions">
+<a class="om-door" href="/v0.1/part-4/" aria-labelledby="om-d1t" aria-describedby="om-d1d"><span class="dn" aria-hidden="true">01</span><span class="dt" id="om-d1t">Deploy in procurement<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d1d">Send the 25 questions of Part&nbsp;4 to the vendor with the request for proposal or before contract, and score the answers with Part&nbsp;5. Binding Profile&nbsp;v1.0 gives one way to reference the signed declaration in the license by its hash.</span></a>
+<a class="om-door" href="/schema/" aria-labelledby="om-d2t" aria-describedby="om-d2d"><span class="dn" aria-hidden="true">02</span><span class="dt" id="om-d2t">Validate a declaration<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d2d">Declaration schema&nbsp;0.3.0, validator&nbsp;0.3.2, and crosswalk&nbsp;0.3.1 from four outside specifications into Annex&nbsp;A, MLCommons Croissant&nbsp;1.1 among them.</span></a>
+<a class="om-door" href="/verify/" aria-labelledby="om-d3t" aria-describedby="om-d3d"><span class="dn" aria-hidden="true">03</span><span class="dt" id="om-d3t">Verify the seal<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d3d">Check the PDF and Markdown source independently against DigiCert RFC&nbsp;3161 tokens.</span></a>
+<a class="om-door" href="/TDLS-AI-v0.1.pdf" aria-labelledby="om-d4t" aria-describedby="om-d4d"><span class="dn" aria-hidden="true">04</span><span class="dt" id="om-d4t">Download the PDF<svg class="ar" viewBox="0 0 8 4.8" width="8" height="4.8" aria-hidden="true" focusable="false"><path d="M0 2.4H7.5M5.3.3 7.6 2.4 5.3 4.5" fill="none" stroke="currentColor" stroke-width=".9"/></svg></span><span class="dd" id="om-d4d">Sealed edition v0.1 &middot; 14.8&nbsp;MB &middot; published&nbsp;<span class="nw">2026-11-24</span>.</span></a>
+</nav>
+</div></div>
+<div class="om-in om-body">
+<div class="om-mast">
+<div class="om-id"><span class="mk" aria-hidden="true"></span><div><p class="om-t">The Data Licensing Standard for AI</p><p class="om-au"><strong>Andrew Delaurier Weeks</strong></p></div></div>
+<div class="om-cadence"><span>First quarterly assessment of <span class="nw">training-data</span> diligence</span><a href="/colophon/#next-assessment">Published by <time datetime="2027-02-14">2027-02-14</time> <svg class="ar" viewBox="0 0 6.2 10" width="6.2" height="10" aria-hidden="true" focusable="false"><path d="M0 2H5.8M4.1.2 5.85 2 4.1 3.8" fill="none" stroke="currentColor" stroke-width=".75"/><rect x="0" y="9.25" width="6.2" height=".75" fill="currentColor"/></svg></a></div>
+</div>
+<div class="om-grid">
+<section class="om-reg" aria-labelledby="om-reg-h"><h2 id="om-reg-h"><span class="n" aria-hidden="true">00</span>This edition of the standard</h2><dl>
+<div><dt>Edition</dt><dd>TDLS-AI v0.1, public draft for&nbsp;adoption</dd></div>
+<div><dt>Published</dt><dd><time datetime="2026-11-24">2026-11-24</time></dd></div>
+<div><dt>Serial</dt><dd>TDLS-AI 0000 0002 A</dd></div>
+<div><dt>Seal</dt><dd>SHA-256 of the PDF and of the source, each with a DigiCert RFC&nbsp;3161 token: <time datetime="2026-11-24T19:19:59Z">19:19:59&nbsp;UTC</time> for the PDF, <time datetime="2026-11-24T19:21:04Z">19:21:04&nbsp;UTC</time> for the source</dd></div>
+<div><dt>Source SHA-256</dt><dd><code class="om-hash" title="Click to select full Source SHA-256">e2a4c2f89cb919f0757333c8b96200dd389d23674a35e627c2e5e4cc4ae29ea1</code><span class="om-hash-cue" aria-hidden="true">Click hash to select full 64-hex digest</span></dd></div>
+<div><dt>Venue commit</dt><dd><a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard/commit/de671fb7d37a0aff6b5c247635004bf6b41facec"><code>de671fb</code></a></dd></div>
+<div><dt>Next issue</dt><dd><a href="/colophon/#next-assessment">First assessment by 2027-02-14</a></dd></div>
+<div><dt>Verify</dt><dd><a href="/verify/">Check both files against their&nbsp;tokens</a></dd></div>
+</dl></section>
+<div class="om-right">
+<nav class="om-cols" aria-label="Footer navigation">
+<div class="om-col"><h2><span class="n" aria-hidden="true">01</span>The standard</h2><ul><li><a href="/v0.1/">Contents</a></li><li><a href="/v0.1/part-4/">Questions</a></li><li><a href="/v0.1/part-5/">Scoring</a></li><li><a href="/binding-profile/v1.0/">Binding Profile</a></li><li><a href="/schema/">Schema</a></li><li><a href="/TDLS-AI-v0.1.pdf">PDF</a></li></ul></div>
+<div class="om-col"><h2><span class="n" aria-hidden="true">02</span>Seal and disclosures</h2><ul><li><a href="/v0.1/part-0/#conflict-disclosure">Conflict disclosure</a></li><li><a href="/security-elements/">Security elements</a></li><li><a href="/verify/">Verify the seal</a></li><li><a href="/colophon/#about-the-author">Capacity statement</a></li><li><a href="/colophon/">Colophon</a></li></ul></div>
+<div class="om-col"><h2><span class="n" aria-hidden="true">03</span>Sources and terms</h2><ul><li><a href="/v0.1/part-7/">License, Part 7</a></li><li><a href="/colophon/#cite-as">Cite as</a></li><li><a href="/TDLS-AI-v0.1.md">Sealed source</a></li><li><a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard">Venue on GitHub</a></li></ul></div>
+</nav>
+<div class="om-auth">
+<p>The sealed files are the authority for the standard's text: <a href="/verify/">verify them</a>. Venue: <a href="https://github.com/AndrewDelaurierWeeks/data-licensing-standard"><span class="nw">github.com/</span><wbr><span class="nw">AndrewDelaurierWeeks/</span><wbr><span class="nw">data-licensing-standard</span></a>, <span class="nw">commit <span class="hash">de671fb</span></span>.</p>
+<p class="om-print">Capacity statement: <span class="u"><span class="nw">datalicensingstandard.org/</span><span class="nw">colophon/</span><span class="nw">#about-the-author</span></span>. Conflict disclosure: <span class="u"><span class="nw">datalicensingstandard.org/</span><span class="nw">v0.1/</span><span class="nw">part-0/</span><span class="nw">#conflict-disclosure</span></span>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="om-rail"><div class="om-in"><p class="recl"><span>Andrew Delaurier Weeks</span><span>TDLS-AI 0000 0002 A</span><span>Source SHA-256 e2a4c2f89cb919f0</span></p></div></div>
+</footer>
+</body>
+</html>

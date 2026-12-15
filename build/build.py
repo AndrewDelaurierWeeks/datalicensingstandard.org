@@ -15,7 +15,7 @@ Each Part, Requirement and Annex gets a page at https://datalicensingstandard.or
 is that section's text, and a Markdown copy at /v0.1/<id>.md that is the section's bytes. The build checks that
 the Markdown copies put together give back the sealed source byte for byte, and that the words of every page's
 sealed block equal the words of its section. Needs Python 3.12 or later, pandoc 3, pdftotext and openssl."""
-import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys
+import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys, urllib.parse
 from pathlib import Path
 
 SITE = "https://datalicensingstandard.org"
@@ -398,12 +398,14 @@ NAV = [(f"/{V}/", "Contents"), (f"/{V}/part-4/", "Questions"), (f"/{V}/part-5/",
        ("/schema/", "Schema"), ("/verify/", "Verify"), ("/security-elements/", 'Security<span class="nw"> elements</span>'),   # 2 (lettered 2026-12-08)
        ("/colophon/", "Colophon"), ("/TDLS-AI-v0.1.pdf", "PDF")]
 HERO_SCRIPT = ""          # set in main(): the home page's one script, served from this site, with its integrity hash
+SHEET_HEAD = ""           # set in main(): the score sheet's stylesheet and script, served from this site, with their integrity hashes
 CSS_LINK = ""             # set in main(): the stylesheet, with its integrity hash
 # The page's own security policy, as a meta tag, since GitHub Pages lets a site set no headers: everything from this
-# site, nothing inline but the structured data, which is not run. Only the home page runs a script or fetches data.
-def csp(home):
-    run = "'self'" if home else "'none'"
-    return (f"default-src 'none'; script-src {run}; style-src 'self'; img-src 'self'; font-src 'self'; connect-src {run}; "
+# site, nothing inline but the structured data, which is not run. The home page and the score sheet's page run a script; only the
+# home page fetches data.
+def csp(script, fetch=None):
+    run = lambda on: "'self'" if on else "'none'"
+    return (f"default-src 'none'; script-src {run(script)}; style-src 'self'; img-src 'self'; font-src 'self'; connect-src {run(script if fetch is None else fetch)}; "
             "base-uri 'none'; form-action 'none'; object-src 'none'; "
             "require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests")
 # Search and AI terms, each one the sealed text's own words (checked against the source at build time).
@@ -490,7 +492,7 @@ def slashes(a):
     """A printed address as pieces split after each slash, each kept whole, so where the address may wrap it breaks only after a slash."""
     return "".join(f'<span class="nw">{x}</span>' for x in re.split(r"(?<=/)", a) if x)
 
-def footer(*, venue_commit, verify_href, license_html, license_rel, compact, edition="This edition"):
+def footer(*, venue_commit, verify_href, license_html, license_rel, compact, edition="This edition", license_lines=True, authority="this text"):
     F = FOOT
     rl = ' rel="license"' if license_rel else ""
     door = lambda i, href, title, text: (
@@ -536,27 +538,26 @@ def footer(*, venue_commit, verify_href, license_html, license_rel, compact, edi
 {col(3, "Sources and terms", [("License, Part 7", f"/{V}/part-7/", rl), ("Cite as", "/colophon/#cite-as", ""), ("Sealed source", f"/{SRC}", ""), ("Venue on GitHub", VENUE, "")])}
 </nav>
 <div class="om-auth">
-<p>The sealed files are the authority for this text: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}"><span class="nw">github.com/</span><wbr><span class="nw">AndrewDelaurierWeeks/</span><wbr><span class="nw">data-licensing-standard</span></a>, <span class="nw">commit <span class="hash">{venue_commit[:7]}</span></span>.</p>
-<p>{lic}</p>
-<p class="om-print">Capacity statement: <span class="u">{slashes(SITE.removeprefix("https://") + "/colophon/#about-the-author")}</span>. Conflict disclosure: <span class="u">{slashes(SITE.removeprefix("https://") + f"/{V}/part-0/#conflict-disclosure")}</span>.</p>
+<p>The sealed files are the authority for {authority}: <a href="{verify_href}">verify them</a>. Venue: <a href="{VENUE}"><span class="nw">github.com/</span><wbr><span class="nw">AndrewDelaurierWeeks/</span><wbr><span class="nw">data-licensing-standard</span></a>, <span class="nw">commit <span class="hash">{venue_commit[:7]}</span></span>.</p>
+{f"<p>{lic}</p>{chr(10)}" if license_lines else ""}<p class="om-print">Capacity statement: <span class="u">{slashes(SITE.removeprefix("https://") + "/colophon/#about-the-author")}</span>. Conflict disclosure: <span class="u">{slashes(SITE.removeprefix("https://") + f"/{V}/part-0/#conflict-disclosure")}</span>.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="om-rail"><div class="om-in"><p class="recl"><span>{F["author"]}</span><span>{F["serial"]}</span><span>Source SHA-256 {F["sha"][:16]}</span><span>CC BY 4.0 (text)</span><span>MIT (schema)</span></p></div></div>
+<div class="om-rail"><div class="om-in"><p class="recl"><span>{F["author"]}</span><span>{F["serial"]}</span><span>Source SHA-256 {F["sha"][:16]}</span>{"<span>CC BY 4.0 (text)</span><span>MIT (schema)</span>" if license_lines else ""}</p></div></div>
 </footer>"""
 
-def page(*, title, desc, path, body, current=None, wide=False, req=False, home=False, fm, ld=None, md=None, md_title="This section as sealed",
+def page(*, title, desc, path, body, current=None, wide=False, req=False, home=False, sheet=False, fm, ld=None, md=None, md_title="This section as sealed",
          venue_commit=VENUE_COMMIT, verify_href="/verify/", license_html=None, license_rel=True, source_alt=True, robots="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"):
     nav = "".join(f'<a href="{u}"{" class=\"pdf\"" if t == "PDF" else ""}{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     canon = f"{SITE}{path}"
-    cls = ' class="home"' if home else (' class="wide"' if wide else (' class="rpage"' if req else ""))
+    cls = ' class="home"' if home else (' class="sheet"' if sheet else (' class="wide"' if wide else (' class="rpage"' if req else "")))
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="{csp(home)}">
+<meta http-equiv="Content-Security-Policy" content="{csp(home or sheet, fetch=home)}">
 <meta name="referrer" content="no-referrer">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -583,7 +584,7 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{OG}">
 <meta name="twitter:image:alt" content="{e(fm["title_display"])}: {e(fm["subtitle"])}">
-{jsonld(ld) + chr(10) if ld else ""}{HERO_SCRIPT + chr(10) if home else ""}</head>
+{jsonld(ld) + chr(10) if ld else ""}{HERO_SCRIPT + chr(10) if home else ""}{SHEET_HEAD + chr(10) if sheet else ""}</head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="site">
@@ -594,7 +595,8 @@ def page(*, title, desc, path, body, current=None, wide=False, req=False, home=F
 {body}
 </main>
 {footer(venue_commit=venue_commit, verify_href=verify_href, license_html=license_html, license_rel=license_rel, compact=path in COMPACT,
-        edition="This edition of the standard" if path == BP_PATH else "This edition")}
+        edition="This edition of the standard" if path == BP_PATH or sheet else "This edition", license_lines=not sheet,
+        authority="the standard's text" if sheet else "this text")}
 </body>
 </html>
 """
@@ -624,9 +626,195 @@ def no_openssl(x):
     """Stop the build where openssl is not found, or is found and cannot start, with the message above."""
     die(NO_OPENSSL if isinstance(x, FileNotFoundError) else f"openssl could not start ({x.strerror}). {NO_OPENSSL}")
 
+# His score sheet, a page of its own. His letter of 2026-12-14: "my score sheet: "A page of its own on the site", built from Sheet-Omega-Sovereign-Ledger-2026-12-13.html
+# as your assessment of 2026-12-10, section 11, sets it out": /score-sheet/, its script in a file of its own served from the site,
+# script-src 'self' on that page alone, the inline styles moved into a stylesheet, the site's own fonts, the build's checks extended
+# to that page. His file is kept byte for byte in sheet/ (at the repository's top, by his letter C of 2026-12-15, "Sheet folder out of
+# build/") and checked against the SHA-256 below; the build cuts it into the
+# page's markup, its stylesheet and its script, and changes only what SHEET_DATA lists and what the cut needs.
+SHEET_FILE = "sheet/Sheet-Omega-Sovereign-Ledger-2026-12-13.html"
+SHEET_SHA = "e0c1448d5dd402144fd6c69d20d30c6538db046001378a102e8a714d9f02c498"
+SHEET_PATH = "/score-sheet/"
+SHEET_CHANGED = "2026-12-14"    # the date the page was made
+# his letter of 2026-12-15, "Strings beside his file": the five lines of his file's head that the cut leaves out, and each change
+# his letters make to his file, are kept in sheet/ beside his file, where the README states no license; this script holds
+# none of them
+SHEET_DATA = "sheet/sheet-edits.json"
+def sheet_data(here):
+    """The head lines and the changes from SHEET_DATA, each checked for its form."""
+    try: d = json.loads((here.parent / SHEET_DATA).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as x: die(f"{SHEET_DATA} could not be read: {x}")
+    ok = (isinstance(d, dict) and set(d) == {"file", "head", "edits"} and d["file"] == Path(SHEET_FILE).name
+          and isinstance(d["head"], list) and all(isinstance(h, str) and h for h in d["head"]) and isinstance(d["edits"], list)
+          and all(isinstance(x, dict) and set(x) == {"why", "old", "new"} and all(isinstance(v, str) for v in x.values()) and x["old"]
+                  for x in d["edits"]))
+    if not ok: die(f"{SHEET_DATA} is not a file name, a list of head lines and a list of changes, each with why, old and new")
+    return d["head"], [(x["old"], x["new"]) for x in d["edits"]]
+# his letter of 2026-12-15, with A and B carrying out his letter 3 ("No grant for now"): the sheet's page states no license to a
+# machine either. The footer's link "License, Part 7" and its words stay; the build stops if any license mark comes back
+def license_marks(doc, page_url):
+    """What on a page states a license, or is missing from its footer: each rel, property or itemprop attribute, in any quotes or
+    case, with a token that is license or ends in :license; the footer's license lines (any of Creative Commons, CC BY or MIT in the
+    footer); a license member anywhere inside a JSON-LD node of the page's own address (its @id or url, resolved against the page,
+    without fragment or end slash); and the footer's link "License, Part 7", if the footer and the page do not hold it once each."""
+    found = []
+    for m in re.finditer(r"""\s(?:rel|property|itemprop)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", doc, re.I):
+        if any(t == "license" or t.endswith(":license") for t in next(g for g in m.groups() if g is not None).lower().split()):
+            found.append("a rel, property or itemprop of license")
+    foot = re.search(r'<footer[^>]*id="site-footer".*?</footer>', doc, re.S)
+    if foot and re.search(r"Creative Commons|CC BY|\bMIT\b", foot.group(0)): found.append("a license line in the footer")
+    norm = lambda u: urllib.parse.urljoin(page_url, str(u)).split("#")[0].rstrip("/")
+    def has_license(x):
+        return isinstance(x, dict) and ("license" in x or any(has_license(v) for v in x.values())) or (
+            isinstance(x, list) and any(has_license(v) for v in x))
+    def own(x):
+        if isinstance(x, dict):
+            if ((("@id" in x and norm(x["@id"]) == norm(page_url)) or ("url" in x and norm(x["url"]) == norm(page_url)))
+                    and has_license(x)): return True
+            return any(own(v) for v in x.values())
+        return isinstance(x, list) and any(own(v) for v in x)
+    for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
+        try: g = json.loads(b)
+        except ValueError: found.append("structured data that does not parse"); continue
+        if own(g): found.append("a license member on the page's own entry")
+    lk = f'<a href="/{V}/part-7/">License, Part 7</a>'
+    if doc.count(lk) != 1 or not foot or foot.group(0).count(lk) != 1: found.append("the footer's link License, Part 7 missing or changed")
+    return found
+def footer_license_lines(doc):
+    """On a page with the site's footer: whether it holds the footer's license line (Creative Commons Attribution 4.0 International
+    in a paragraph of the footer) and the rail's two license marks."""
+    foot = re.search(r'<footer[^>]*id="site-footer".*?</footer>', doc, re.S)
+    return bool(foot) and all(x in foot.group(0) for x in ("<span>CC BY 4.0 (text)</span>", "<span>MIT (schema)</span>")) and bool(
+        re.search(r"<p>[^<]*(?:<[^/][^>]*>[^<]*)*Creative Commons Attribution 4\.0 International", foot.group(0)))
+# his letter D of 2026-12-15, "Name the standard there too": the footer's heading reads "This edition of the standard" on the
+# sheet's page and on the binding profile's (his letter of 2026-12-08, "Name the standard there"), and on no other; the authority
+# line names the standard's text on the sheet's page alone
+def footer_names_ok(doc, kind):
+    heading = doc.count('</span>This edition of the standard</h2>')
+    authority = doc.count("The sealed files are the authority for the standard's text:")
+    return (heading, authority) == {"sheet": (1, 1), "profile": (1, 0)}.get(kind, (0, 0))
+# the weights of EB Garamond the sheet sets that site.css does not declare under that name, from the site's own files; the site
+# has no Inter 500 or 700 and no IBM Plex Mono 600 or 700, which the sheet also sets, so those fall to the nearest weight it has
+SHEET_FONTS = ('@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}\n'
+               '@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2")}\n')
+
+def split_selectors(s):
+    """A selector list split at its top-level commas (a comma inside parentheses or brackets stays)."""
+    out, depth, cur = [], 0, ""
+    for ch in s:
+        if ch in "([": depth += 1
+        elif ch in ")]": depth -= 1
+        if ch == "," and depth == 0: out.append(cur.strip()); cur = ""
+        else: cur += ch
+    return out + [cur.strip()] if cur.strip() else out
+
+def scope_selector(s):
+    """One selector of the sheet's stylesheet, scoped to main.sheet: :root and body become main.sheet, a selector that starts with
+    body keeps body and puts main.sheet after it, * also matches main.sheet as it matched the document's body. html stays html, so
+    its rule (text size and smooth scrolling) holds for the whole of that page, the site's header and footer included."""
+    if s in (":root", "body"): return ["main.sheet"]
+    if s == "html": return ["html"]
+    if s == "*": return ["main.sheet", "main.sheet *"]
+    m = re.match(r"body((?:[.:#\[][^\s>+~]*)?)(\s*[>+~]?\s*)(.*)$", s)
+    if m and m.group(3): return [f"body{m.group(1)} main.sheet {m.group(3)}"]
+    if m: return [f"body{m.group(1)} main.sheet"] if m.group(1) else ["main.sheet"]
+    return [f"main.sheet {s}"]
+
+def scope_css(css):
+    """The sheet's stylesheet with every rule but the html rule scoped to main.sheet, so that the site's header and footer keep their
+    own look on that page; @media blocks are scoped inside, @page stays as it is. The stylesheet is plain: rules, comments, @media,
+    @page."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, i = [], 0
+    def rules(block):
+        res, j = [], 0
+        while True:
+            k = block.find("{", j)
+            if k < 0:
+                if block[j:].strip(): die(f"the sheet's stylesheet has text outside a rule: {block[j:].strip()[:60]}")
+                return res
+            sel = block[j:k].strip(); end = block.find("}", k)
+            if "{" in block[k + 1:end]: die(f"the sheet's stylesheet nests a block inside {sel[:60]}")
+            scoped = [x for s_ in split_selectors(sel) for x in scope_selector(s_)]
+            res.append(",".join(scoped) + "{" + block[k + 1:end].strip() + "}")
+            j = end + 1
+    while i < len(css):
+        k = css.find("{", i)
+        if k < 0:
+            if css[i:].strip(): die(f"the sheet's stylesheet has text outside a rule: {css[i:].strip()[:60]}")
+            break
+        head = css[i:k].strip()
+        if head.startswith("@media"):
+            depth, j = 1, k + 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(css[j], 0); j += 1
+            out.append(head + "{" + "\n".join(rules(css[k + 1:j - 1])) + "}")
+            i = j
+        elif head.startswith("@page"):
+            end = css.find("}", k); out.append(head + "{" + css[k + 1:end].strip() + "}"); i = end + 1
+        elif head.startswith("@"):
+            die(f"the sheet's stylesheet has an at-rule the cut does not know: {head[:40]}")
+        else:
+            end = css.find("}", k)
+            out += rules(css[i:end + 1]); i = end + 1
+    return "\n".join(out) + "\n"
+
+def cut_sheet(src, head_lines, edits):
+    """His file cut into the page's markup, its stylesheet and its script, with the changes from SHEET_DATA applied. Every other change the cut
+    makes is listed here: the head's five lines are left out (the page has the site's head, the site's fonts in place of
+    Google's, with two faces of EB Garamond declared from the site's own files); his main element becomes a div; each inline style
+    attribute, and each style the script sets through its el() helper, becomes a class whose rule ends the stylesheet; the
+    stylesheet loses its comments and is scoped to main.sheet,
+    opens with a rule that keeps the site's stylesheet out of the sheet, and ends with one that keeps the site's header and footer off the
+    paper, so the page prints as his file prints."""
+    for old, new in edits:
+        if src.count(old) != 1: die(f"a change to the score sheet does not find its text once: {old[:60]}")
+        src = src.replace(old, new)
+    m = re.fullmatch(r"<!doctype html>\n<html lang=\"en\">\n<head>\n(.*?)\n<style>\n(.*?)\n</style>\n</head>\n<body>\n(.*?)<script>\n(.*?)\n</script>\n</body>\n</html>\n?",
+                     src, re.S)
+    if not m: die("the score sheet's file is not one head, one style block, one body and one script")
+    head, css, body, js = m.groups()
+    if head.split("\n") != head_lines: die("the score sheet's head is not the five lines the cut leaves out")
+    # the styles his script sets: each { style: "..." } it passes to its el() helper becomes a class whose rule ends the stylesheet
+    js_styles = []
+    def js_class(mt):
+        if mt.group(1) not in js_styles: js_styles.append(mt.group(1))
+        return f'{{ class: "inl-js-{js_styles.index(mt.group(1)) + 1}"{mt.group(2)}'
+    js = re.sub(r'\{ style: "([^"\\]*)"(,| \})', js_class, js)
+    for bad in (r"\binnerHTML\b", r"\bouterHTML\b", r"\binsertAdjacentHTML\b", r"\bdocument\.write", r"\beval\s*\(", r"\bnew\s+Function\b",
+                r"\bstyle\s*:", r"[\"'`]style[\"'`]\s*:", r"[{,]\s*[\"'`]?on[a-z]+[\"'`]?\s*:", r"setAttribute\(\s*[\"'`](?:style|on)", r"\.cssText\b",
+                r"\bset(?:Timeout|Interval)\(\s*[\"'`]", r"\bDOMParser\b", r"createContextualFragment", r"\b(?:set|parse)HTMLUnsafe\b", r"\bsrcdoc\b",
+                r"<script", r"https?://", r"[\"'`]//[A-Za-z0-9]", r"\bfetch\s*\(", r"\bXMLHttpRequest\b", r"\bsendBeacon\b", r"\bWebSocket\b",
+                r"\bEventSource\b", r"\bimport\s*\(", r"\b(?:Shared)?Worker\b", r"\bserviceWorker\b", r"\.src\s*=", r"\bnew\s+Image\b",
+                r"\bwindow\.open\b", r"\blocation\s*(?:\.\s*(?:href|assign|replace)\b|=)"):
+        if re.search(bad, js): die(f"the score sheet's script matches {bad}, one of the calls this check lists: the page's policy refuses it, or it makes a request or names another host")
+    if re.search(r"\son[a-z]+=", body) or "javascript:" in body or "<script" in body or "<link" in body or "<img" in body:
+        die("the score sheet's markup has an inline handler, a script, a link or an image")
+    styles = []
+    def to_class(mt):
+        tag, before, style, after = mt.groups()
+        if style not in styles: styles.append(style)
+        c = f"inl-{styles.index(style) + 1}"
+        attrs = before + after
+        if 'class="' in attrs: attrs = re.sub(r'class="([^"]*)"', lambda x: f'class="{x.group(1)} {c}"', attrs, count=1)
+        else: attrs += f' class="{c}"'
+        return f"<{tag}{attrs}>"
+    body = re.sub(r'<([a-z][a-z0-9]*)\b([^>]*?)\sstyle="([^"]*)"([^>]*)>', to_class, body)
+    # his own <main> (the workspace's score column) becomes a div, so the site's main is the page's one main landmark and his
+    # masthead stays inside it; neither his stylesheet nor his script selects main
+    if body.count("<main>") != 1 or body.count("</main>") != 1 or re.search(r"<main\s", body): die("the score sheet's markup does not have its one plain <main>")
+    body = body.replace("<main>", "<div>").replace("</main>", "</div>")
+    if re.search(r'\sstyle="', body): die("the score sheet's markup keeps an inline style")
+    isolate = "main.sheet,main.sheet *{all:revert}\n"
+    # on paper the page prints as his file prints: the site's header and footer stay on the screen
+    paper = "@media print{header.site,#site-footer{display:none}}\n"
+    inline = "".join(f"main.sheet .inl-{i + 1}{{{s_}}}\n" for i, s_ in enumerate(styles))
+    inline += "".join(f"main.sheet .inl-js-{i + 1}.inl-js-{i + 1}{{{s_}}}\n" for i, s_ in enumerate(js_styles))
+    return body.rstrip("\n"), SHEET_FONTS + isolate + scope_css(css) + inline + paper, js + "\n", len(styles)
+
 # ------------------------------------------------------------------ build
 def main():
-    global CONFLICT_TEXT, ONE_AUTHOR, SITE_NAME, HERO_SCRIPT, CSS_LINK, OG
+    global CONFLICT_TEXT, ONE_AUTHOR, SITE_NAME, HERO_SCRIPT, CSS_LINK, OG, SHEET_HEAD
     ap = argparse.ArgumentParser()
     ap.add_argument("--venue", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
@@ -658,6 +846,42 @@ def main():
                  (sample + " Before this, commit E2A2CCA.", False), (sample.replace(f"at commit {v7}", f"at commit {v7.upper()}"), False)]
     if [pins_ok(d, V032_COMMIT, VENUE_COMMIT) for d, _ in pin_cases] != [want for _, want in pin_cases]:
         die("the description's own cases fail")
+    # the license rule's own cases (DR-5), on the sheet's address. None: a footer with its link alone; the standard's own node with
+    # a license; rel="licenses". One each: a rel of license in the head, on the footer's link (which also drops the link as worded),
+    # in single quotes, in capitals, unquoted, among other tokens; the footer's text line; the rail's CC BY; a license on the page's
+    # own node by @id and by url, nested inside it, by a relative @id and by a url without its end slash; a property or itemprop of
+    # license; the link missing, reworded, twice, or moved out of the footer; and none for another property
+    s_url = f"{SITE}{SHEET_PATH}"
+    lk = f'<a href="/{V}/part-7/">License, Part 7</a>'
+    ft = lambda inner: f'<footer class="om" id="site-footer">{inner}</footer>'
+    ld = lambda node: f'<script type="application/ld+json">{json.dumps({"@graph": [node]})}</script>'
+    lic_cases = [(ft(lk), 0), (ld({"@id": "https://x/#standard", "license": "x"}) + ft(lk), 0), ('<link rel="licenses" href="/a/">' + ft(lk), 0),
+                 ('<link rel="license" href="/v0.1/part-7/">' + ft(lk), 1), (ft(f'<a rel="license" href="/{V}/part-7/">License, Part 7</a>'), 2),
+                 ("<link rel='license' href='/a/'>" + ft(lk), 1), ('<link rel="LICENSE" href="/a/">' + ft(lk), 1), ("<link rel=license href=/a/>" + ft(lk), 1),
+                 ('<a rel="noopener license" href="/a/">a</a>' + ft(lk), 1), (ft(lk + "<p>Text: Creative Commons Attribution 4.0 International.</p>"), 1),
+                 (ft(lk + "<span>CC BY 4.0 (text)</span>"), 1), (ld({"@id": s_url + "#webpage", "license": "x"}) + ft(lk), 1),
+                 (ld({"@type": "WebPage", "url": s_url, "license": "x"}) + ft(lk), 1), (ft(""), 1), (ft(lk.replace("Part 7", "part 7")), 1), (ft(lk + lk), 1),
+                 (ld({"@id": s_url + "#webpage", "mainEntity": {"@id": s_url + "#sheet", "license": "x"}}) + ft(lk), 1),
+                 (ld({"@graph": [{"@id": "/score-sheet/#webpage", "license": "x"}]}) + ft(lk), 1), (ld({"url": s_url.rstrip("/"), "license": "x"}) + ft(lk), 1),
+                 ('<a property="cc:license" href="/a/">a</a>' + ft(lk), 1), ('<a itemprop="license" href="/a/">a</a>' + ft(lk), 1),
+                 (lk + ft('<a href="/v0.1/part-7/">Terms</a>'), 1), ('<a property="dc:title" href="/a/">a</a>' + ft(lk), 0)]
+    if [len(license_marks(d, s_url)) for d, _ in lic_cases] != [want for _, want in lic_cases]:
+        die("the license rule's own cases fail")
+    # the footer check on every other page, both sides: the line and both rail marks pass; without any one of the three it stops
+    full = ft('<p>Text: <a href="/v0.1/part-7/">Creative Commons Attribution 4.0 International</a>.</p><span>CC BY 4.0 (text)</span><span>MIT (schema)</span>')
+    foot_cases = [(full, True), (full.replace("<span>MIT (schema)</span>", ""), False), (full.replace("<span>CC BY 4.0 (text)</span>", ""), False),
+                  (re.sub(r"<p>.*?</p>", "", full), False), (ft("<p>Text under Creative Commons Attribution 4.0 International.</p><span>CC BY 4.0 (text)</span><span>MIT (schema)</span>"), True)]
+    if [footer_license_lines(d) for d, _ in foot_cases] != [want for _, want in foot_cases]:
+        die("the footer check's own cases fail")
+    # letter D's rule, both sides: the sheet's page with both passes, with either reverted or doubled stops; the profile's page
+    # with the heading passes, with the authority line too stops; another page with neither passes, with either stops
+    hd, au = '<h2><span class="n">00</span>This edition of the standard</h2>', "<p>The sealed files are the authority for the standard's text: x</p>"
+    hd0, au0 = '<h2><span class="n">00</span>This edition</h2>', "<p>The sealed files are the authority for this text: x</p>"
+    names_cases = [(hd + au, "sheet", True), (hd0 + au, "sheet", False), (hd + au0, "sheet", False), (hd + hd + au, "sheet", False),
+                   (hd + au + au, "sheet", False), (hd + au0, "profile", True), (hd + au, "profile", False), (hd0 + au0, "other", True),
+                   (hd + au0, "other", False), (hd0 + au, "other", False)]
+    if [footer_names_ok(d, k) for d, k, _ in names_cases] != [w for _, _, w in names_cases]:
+        die("letter D's rule's own cases fail")
     if not pins_ok(__doc__, V032_COMMIT, VENUE_COMMIT):
         d_venue, d_sealed, d_words = described(__doc__)
         die(f"the description at the top of build/build.py names venue commit {', '.join(d_venue) or 'none'} and sealed commit "
@@ -1687,6 +1911,104 @@ def main():
     (out / "404.html").write_text(page(title=f"Not found · {fm['short_name']} {V}", desc="Nothing is published at this address.",
                                        path="/404.html", body=nf, fm=fm, robots="noindex, follow"))
 
+    # 8. his score sheet, a page of its own (his letter of 2026-12-14; see SHEET_FILE): no link to it yet, by the same letter
+    try: sheet_src = (here.parent / SHEET_FILE).read_bytes()     # SHEET_FILE and SHEET_DATA are paths from the repository's top
+    except OSError as x: die(f"{SHEET_FILE} could not be read ({x.strerror}); his letter C keeps the sheet's folder at the repository's top")
+    if sha(sheet_src) != SHEET_SHA: die(f"{SHEET_FILE} is not the file he named (SHA-256 {SHEET_SHA})")
+    s_body, s_css, s_js, _ = cut_sheet(sheet_src.decode("utf-8").replace("\r\n", "\n"), *sheet_data(here))     # his file's line ends are CRLF
+    # what the sheet quotes from the sealed text, checked against the part it quotes, bold marks aside and whitespace flattened,
+    # whole and in order, so that nothing is changed, added or dropped: its lead, Part 5's first paragraph; the four paragraphs at
+    # its foot, Part 5's four paragraphs below its table, in their order; the first three cards of its tier key, the three tier
+    # definitions of Part 3, in their order; the fourth card, the three sentences of Part 5's "Scoring." paragraph that open with
+    # "None = 0", "R4 and R10" and "An assertion"; in its script, each requirement's name as Part 5's table gives it, its tier
+    # lines as its section's "Tiers." paragraph, its second tier lines as its section's "Tiers for ..." paragraph, a rule for N/A
+    # exactly on the requirements Part 5 lets be N/A, each as Part 5 gives it; and the two quotations of Part 5 in its memos,
+    # each sentence a whole sentence of Part 5
+    q_flat = lambda s_: " ".join(html.unescape(re.sub(r"<[^>]+>", "", s_)).replace("**", "").split())
+    q_text = {sid: t_ for sid, *_, t_ in secs}
+    def q_blocks(sid):
+        """A section's paragraphs and list items, each flattened, list marks left out."""
+        res = []
+        for blk in re.split(r"\n\s*\n", q_text[sid]):
+            for item in re.split(r"\n(?=\s*(?:[-*+]|\d+\.)\s)", blk):
+                item = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", item)
+                if item.strip(): res.append(q_flat(item))
+        return res
+    q_sentences = lambda text: [x for x in re.split(r"(?<=[.)])\s+(?=[A-Z\"])", text) if x]
+    q_pool = {sid: {x for b_ in q_blocks(sid) for x in q_sentences(b_)} for sid in q_text}
+    q_sent = lambda text, sid: all(x in q_pool[sid] for x in q_sentences(q_flat(text)))
+    p5 = q_blocks("part-5")
+    p5_foot = [next(b_ for b_ in p5 if b_.startswith(k)) for k in ("Scoring.", "Suggested thresholds.", "What the sheet is for.", "From The Data Licensing Standard for AI")]
+    p5_lead = p5[1]
+    p3_cards = [next(b_ for b_ in q_blocks("part-3") if b_.startswith(k)) for k in ("Declared (D):", "Measured (M):", "Independently attested (A):")]
+    p5_card = [next(x for x in q_sentences(p5_foot[0]) if x.startswith(k)) for k in ("None = 0", "R4 and R10", "An assertion")]
+    p5_na = set(re.findall(r"\bR(\d+) when\b", q_flat(q_text["part-5"])))
+    q_na = lambda n, rule: bool(re.fullmatch(r"N/A (when .+)\.", rule)) and re.search(
+        rf"\bR{n} {re.escape(re.fullmatch(r'N/A (when .+)\.', rule).group(1))}[,.;]", q_flat(q_text["part-5"])) is not None
+    q_tiers = lambda n, label, lines: f"{label}. {lines}" in q_blocks(f"r{n}")
+    r4_when = re.search(r"\bR4 (when [^,.;]+)[,.;]", q_flat(q_text["part-5"])).group(1)     # R4's condition for N/A, in Part 5's words
+    exactly = lambda n, found: len(found) == n
+    # the rules' own cases (DR-5), each on both sides: a count one less, equal and one more; the foot in order passes, two of its
+    # paragraphs swapped, one replaced by another of Part 5's, or one with a word changed stops; R2's tier lines pass, with a
+    # sentence dropped or a word changed stop; the fourth card passes, with a sentence dropped stops; a rule for N/A passes for its
+    # requirement and stops for another; a sentence of Part 5 passes, the same cut short, with a word changed or taken from Part 6
+    # stops
+    r2_tiers = next(b_ for b_ in q_blocks("r2") if b_.startswith("Tiers. ")).removeprefix("Tiers. ")
+    p6_sent = next(iter(sorted(q_pool["part-6"])))
+    cap = p5_card[2]
+    if ([exactly(4, ["x"] * k) for k in (3, 4, 5)] != [False, True, False]
+            or [x == p5_foot for x in (list(p5_foot), [p5_foot[1], p5_foot[0]] + p5_foot[2:], p5_foot[:2] + [p5_lead] + p5_foot[3:],
+                                        p5_foot[:2] + [p5_foot[2].replace("diligence", "audit")] + p5_foot[3:])] != [True, False, False, False]
+            or [q_tiers(2, "Tiers", x) for x in (r2_tiers, r2_tiers.split(" M: ")[0], r2_tiers.replace("sampled", "checked"))] != [True, False, False]
+            or [q_sentences(x) == p5_card for x in (" ".join(p5_card), " ".join(p5_card[:2]))] != [True, False]
+            or [q_na(4, f"N/A {r4_when}."), q_na(5, f"N/A {r4_when}.")] != [True, False]
+            or [q_sent(x, "part-5") for x in (cap, cap[:72], cap.replace("withdraws", "retracts"), p6_sent)] != [True, False, False, False]):
+        die("the score sheet's quotation checks' own cases fail")
+    s_lead = re.findall(r'<p class="lead">(.*?)</p>', s_body, re.S)
+    s_ref = next((m for m in re.finditer(r"<section\b[^>]*>(.*?)</section>", s_body, re.S)    # the section that holds Part 5's foot
+                  if all(k in q_flat(m.group(1)) for k in ("Suggested thresholds.", "What the sheet is for."))), None)
+    s_foot = re.findall(r"<p[^>]*>(.*?)</p>", s_ref.group(1), re.S) if s_ref else []
+    s_cards = re.findall(r'<div class="leg-card[^"]*">.*?<p>(.*?)</p></div>', s_body, re.S)
+    s_req_src = re.search(r"\nconst REQ = \[(.*?)\n\];", s_js, re.S)
+    s_req = re.split(r'\n  \{ id: "R', s_req_src.group(1))[1:] if s_req_src else []
+    s_memo = re.findall(r'Part 5: "([^"]+)"', s_js)
+    for what, found, n in (("lead", s_lead, 1), ("paragraphs at its foot", s_foot, 4), ("cards of its tier key", s_cards, 4),
+                           ("requirements in its script", s_req, 12), ("quotations of Part 5 in its memos", s_memo, 2)):
+        if not exactly(n, found): die(f"the score sheet has not {n} {what}")
+    if q_flat(s_lead[0]) != p5_lead: die("the score sheet's lead is not Part 5's first paragraph")
+    if [q_flat(x) for x in s_foot] != p5_foot: die("the paragraphs at the score sheet's foot are not Part 5's four below its table, in order")
+    if [q_flat(x) for x in s_cards[:3]] != p3_cards: die("the first three cards of the score sheet's tier key are not Part 3's tier definitions, in order")
+    if q_sentences(q_flat(s_cards[3])) != p5_card: die("the fourth card of the score sheet's tier key is not the three sentences of Part 5 it quotes")
+    s_na = set()
+    for obj in s_req:
+        n = re.match(r'(\d+)"', obj).group(1)
+        fld = {k: v.replace('\\"', '"') for k, v in re.findall(r'(\w+): "((?:[^"\\]|\\.)*)"', obj)}
+        row = re.search(rf"^\| R{n} ([^|]+?) \|", q_text["part-5"], re.M)
+        if not row or fld.get("name") != row.group(1): die(f"the score sheet names R{n} otherwise than Part 5's table")
+        if not q_tiers(n, "Tiers", fld.get("tiers", "")): die(f"the score sheet's tier lines of R{n} are not R{n}'s \"Tiers.\" paragraph")
+        if ("second" in fld) != ("secondTiers" in fld) or ("secondTiers" in fld and not q_tiers(n, f"Tiers for {fld['second']}", fld["secondTiers"])):
+            die(f"the score sheet's second tier lines of R{n} are not R{n}'s paragraph of tiers for {fld.get('second')}")
+        na = re.search(r"\bna: (true|false)\b", obj)
+        if not na or (na.group(1) == "true") != ("naRule" in fld): die(f"the score sheet's R{n} has a rule for N/A where it is not N/A, or none where it is")
+        if na.group(1) == "true":
+            s_na.add(n)
+            if not q_na(n, fld["naRule"]): die(f"the score sheet's rule for N/A on R{n} is not Part 5's for R{n}")
+    if s_na != p5_na: die(f"the score sheet lets {sorted(s_na, key=int)} be N/A, where Part 5 lets {sorted(p5_na, key=int)}")
+    for quote in s_memo:
+        if not q_sent(quote, "part-5"): die(f"a quotation of Part 5 in the score sheet's memos is not Part 5's: {quote[:80]}")
+    for n_, b_ in (("score-sheet.css", s_css.encode()), ("score-sheet.js", s_js.encode())):
+        stem, ext = n_.rsplit(".", 1); names[n_] = f"{stem}.{sha(b_)[:10]}.{ext}"; (out / "assets" / names[n_]).write_bytes(b_)
+    SHEET_HEAD = (f'<link rel="stylesheet" href="/assets/{names["score-sheet.css"]}" integrity="{sri(s_css.encode())}">\n'
+                  f'<script src="/assets/{names["score-sheet.js"]}" integrity="{sri(s_js.encode())}" defer></script>')
+    s_title = re.search(r"<title>(.*?)</title>", sheet_src.decode("utf-8")).group(1)     # his file's own title and lead
+    s_desc = " ".join(html.unescape(re.sub(r"<[^>]+>", "", re.search(r'<p class="lead">(.*?)</p>', s_body, re.S).group(1))).split())
+    s_ld = ld_page(f"{SITE}{SHEET_PATH}", s_title, s_desc, crumbs=[("Home", SITE + "/"), (s_title.split(" · ")[1], f"{SITE}{SHEET_PATH}")],
+                   modified=SHEET_CHANGED) + [ld_standard(fm), ld_person(fm)]
+    (out / SHEET_PATH.strip("/")).mkdir()
+    (out / SHEET_PATH.strip("/") / "index.html").write_text(page(title=s_title, desc=s_desc, path=SHEET_PATH, body=s_body, sheet=True, fm=fm, ld=s_ld,
+                                                                    license_rel=False, source_alt=False))   # his letter 3, "No grant for now", with A, "Footer without its license lines": no license
+                                                                    # mark on this page, and no link calling the sealed source its text
+
     # 6. robots.txt, llms.txt, sitemap, CNAME, .nojekyll
     p7 = next(t for i, *_, t in secs if i == "part-7")
     lic = re.search(r"(?m)^\*\*License\.\*\* (.+)$", p7).group(1)
@@ -1775,7 +2097,18 @@ Sitemap: {SITE}/sitemap.xml
     # 7. no third party: every src and href on every page is on this site, the venue, or a named source address
     for f in out.rglob("*.html"):
         t = f.read_text()
-        if t.count(f'<meta http-equiv="Content-Security-Policy" content="{csp(f == out / "index.html")}">') != 1: die(f"{f}: no security policy, or the wrong one")
+        is_home, is_sheet = f == out / "index.html", f == out / SHEET_PATH.strip("/") / "index.html"
+        if is_sheet and license_marks(t, f"{SITE}{SHEET_PATH}"):
+            die(f"{f}: the score sheet's page fails the license rule ({', '.join(license_marks(t, f'{SITE}{SHEET_PATH}'))}), against his letter 3")
+        # his letter D of 2026-12-15, "Name the standard there too": see footer_names_ok
+        kind = "sheet" if is_sheet else "profile" if f == out / BP_PATH.strip("/") / "index.html" else "other"
+        if not footer_names_ok(t, kind):
+            die(f"{f}: the footer's heading or authority line is not as his letter D sets for this page (heading \"This edition of the "
+                f"standard\" on the sheet's and the binding profile's pages, the authority line naming the standard's text on the sheet's alone)")
+        if not is_sheet and 'id="site-footer"' in t and not footer_license_lines(t):
+            die(f"{f}: the footer's license line or a rail mark is missing from a page other than the score sheet's")
+        if t.count(f'<meta http-equiv="Content-Security-Policy" content="{csp(is_home or is_sheet, fetch=is_home)}">') != 1: die(f"{f}: no security policy, or the wrong one")
+        if t.count('rel="stylesheet"') != (2 if is_sheet else 1): die(f"{f}: a stylesheet more or less than the page's own")
         if re.search(r'\sstyle="', t): die(f"{f}: an inline style")
         if re.search(r'\son[a-z]+="', t) or "javascript:" in t: die(f"{f}: an inline handler or a javascript: address")
         if t.count(CSS_LINK) != 1: die(f"{f}: the stylesheet without its integrity hash")
@@ -1788,13 +2121,16 @@ Sitemap: {SITE}/sitemap.xml
         n_script = t.count("<script")
         if f == out / "index.html":
             if n_script != 1 or t.count(HERO_SCRIPT) != 1: die(f"{f}: the home page carries a script other than {HERO_SCRIPT}")
-        elif n_script: die(f"{f}: a script")
+        elif f == out / SHEET_PATH.strip("/") / "index.html":
+            if n_script != 1 or t.count(SHEET_HEAD) != 1: die(f"{f}: the score sheet's page carries a script or stylesheet other than its own")
+        elif n_script or "score-sheet." in t: die(f"{f}: a script, or the score sheet's stylesheet")
         for tag in re.findall(r"<(?:img|link|iframe|source|video|audio|embed|object)\b[^>]*>", t):
             for u in re.findall(r'(?:src|href)="([^"]+)"', tag):
                 if u.startswith("/") or u.startswith(SITE + "/"): continue
                 die(f"{f}: a resource from another host: {u}")
     if re.search(r"url\((?!fonts/|mark\.svg|security/microprint-frame\.png\))", (out / "assets" / names["site.css"]).read_text()): die("site.css loads from elsewhere")
     if re.search(r"https?://", (out / "assets" / names["hero.js"]).read_text()): die("hero.js names another host")
+    if re.search(r"url\((?!fonts/)", (out / "assets" / names["score-sheet.css"]).read_text()): die("the score sheet's stylesheet loads from elsewhere")
     print(f"built {sum(1 for _ in out.rglob('*') if _.is_file())} files into {out}; source SHA-256 {h}; {len(secs)} sections; checks passed")
 
 if __name__ == "__main__":
